@@ -21,6 +21,12 @@ SUB = {
 POLICY_IN = ".claude/settings.json"
 POLICY_OUT = "output/settings.suggested.json"
 
+LINES = []
+
+def out(s=""):
+    print(s)
+    LINES.append(str(s))
+
 
 def subcommand_rules(rows, head, spec, min_calls=1):
     """-> (allow, ask, deny) lists of 'head sub' strings."""
@@ -123,25 +129,28 @@ def main():
     counts, per_row, rows = get_command_count(PATH)
 
     total = sum(counts.values())
-    print(f"{len(rows)} sessions, {total} commands, {len(counts)} distinct heads")
-    print(f"median distinct heads per session: {median(per_row):.0f}\n")
+    out(f"{len(rows)} sessions, {total} commands, {len(counts)} distinct heads")
+    out(f"median distinct heads per session: {median(per_row):.0f}\n")
 
     unknown = non_sorted_commands(counts, RISK)
     junk = sum(1 for n in unknown.values() if n <= 2)
-    print(f"unclassified: {len(unknown)} heads, {junk} appearing <=2 times "
+    out(f"unclassified: {len(unknown)} heads, {junk} appearing <=2 times "
           f"({sum(unknown.values())} calls, {sum(unknown.values())/total:.1%})\n")
 
     tiers, doc = load_policy(POLICY_IN)
     allow, deny, ask = build_policy(counts, RISK, rows=rows, existing=tiers)
 
-    print(f"deny  ({len(deny)}): {', '.join(deny)}\n")
-    print(f"ask   ({len(ask)}): {', '.join(ask)}\n")
-    print(f"allow ({len(allow)}): {', '.join(allow)}\n")
+    out(f"deny  ({len(deny)}): {', '.join(deny)}\n")
+    out(f"ask   ({len(ask)}): {', '.join(ask)}\n")
+    out(f"allow ({len(allow)}): {', '.join(allow)}\n")
 
     merged = merge_policy(doc, allow, deny, ask)
     with open(POLICY_OUT, "w", encoding="utf-8") as f:
         json.dump(merged, f, indent=2)
-    print(f"wrote {POLICY_OUT}")
+    out(f"wrote {POLICY_OUT}")
+    
+    with open("output/stats.txt", "w", encoding="utf-8") as f:
+        f.write("\n".join(LINES))
 
 
 if __name__ == "__main__":

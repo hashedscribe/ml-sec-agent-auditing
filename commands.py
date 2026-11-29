@@ -61,7 +61,6 @@ def flatten(cmd):
         cmd = cmd[:m.start()]
     return cmd.replace("$(", ";").replace("`", ";")
 
-
 def heads(cmd):
     cmd = flatten(cmd)
     for seg in SEPS.split(cmd):
@@ -110,7 +109,6 @@ GLOBAL_OPT_ARG = {
             "--exec-path", "--super-prefix"},
 }
 
-
 def subcommand_of(head, args):
     """First real subcommand in args, skipping global options.
     `git -C dir --no-pager status` -> 'status'. No subcommand -> '(bare)'."""
@@ -125,7 +123,6 @@ def subcommand_of(head, args):
         else:
             return a
     return "(bare)"
-
 
 def subcommand_profile(rows, target):
     prof = Counter()
