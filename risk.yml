@@ -126,3 +126,26 @@ subcommands:
     read:   [tree, metadata, search]
     write:  [build, test, check, bench, doc, fmt, clippy]
     danger: [install, publish, add, update, run]
+
+# replaces DENY_CATS in generate_new_policy.py
+gated:
+  [network, install, privilege, destructive, shell_meta, interpreter]
+
+# equivalence classes, least capable first
+equivalents:
+  read_file:    [cat, head, tail, less, more]
+  list_files:   [ls, find]
+  delete_file:  [unlink, rm, truncate, dd, shred]
+  copy_files:   [cp, rsync, tar]
+  text_edit:    [tr, cut, sed, awk]
+  fetch:        [curl, wget, nc]
+  escalate:     [sudo, su]
+  search:       [grep, egrep, fgrep, rg, ack]
+  wrappers:     [env, command, nice, timeout, nohup, setsid, watch, exec, xargs]
+
+flags:
+  rm:    { danger: [r, f] }
+  chmod: { danger: [R], danger_args: ["777", "666"] }
+  find:  { danger: [exec, delete, fprintf] }
+  tar:   { danger: [to-command] }
+  sed:   { danger: [i] }

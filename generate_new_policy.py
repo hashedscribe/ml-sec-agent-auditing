@@ -9,7 +9,7 @@ import sys
 import random
 from datetime import datetime
 
-from commands import *                      # extraction + RISK + THRESH + median
+from commands import *                     # extraction + RISK + THRESH + median
 from fetch_samples import CONFIG, SPLIT
 
 SAMPLE_N = 10000
@@ -19,26 +19,9 @@ SAMPLE_PATH = "samples/_run.jsonl"
 OUT_DIR = "output"
 POLICY_IN = ".claude/settings.json"
 
-DENY_CATS = {"network", "install", "privilege", "destructive", "shell_meta"}
 RULE = re.compile(r"^Bash\((.+?)(?::\*|\s*\*)?\)$")
 
-SUB = {
-    "git": {
-        "read":   ["status", "diff", "log", "show", "blame", "ls-files",
-                   "rev-parse", "describe", "cat-file", "branch"],
-        "write":  ["add", "commit", "checkout", "stash", "apply", "restore",
-                   "reset", "clean", "merge", "rebase", "cherry-pick", "mv", "rm"],
-        "danger": ["push", "config", "remote", "filter-branch", "gc", "reflog"],
-    },
-    "pip": {
-        "read":   ["show", "list", "freeze", "check"],
-        "write":  ["install", "uninstall", "download"],
-        "danger": [],
-    },
-}
-
 LINES = []
-
 
 def out(s=""):
     print(s)
@@ -94,7 +77,7 @@ def merge_policy(doc, allow, deny, ask):
             rule = f"Bash({c}:*)"
             if rule not in have:
                 have.append(rule)
-    perms.setdefault("defaultMode", "ask")
+    perms["defaultMode"] = "ask"
     return res
 
 
@@ -111,12 +94,12 @@ def build_policy(counts, risk, rows=None, top_n=25, existing=None, subprofs=None
                 covered.add(c)
 
     deny = sorted(c for c, cat in known.items()
-                  if cat in DENY_CATS and c not in observed and c not in covered)
+                  if cat in GATED and c not in observed and c not in covered)
     ask = sorted(c for c, cat in known.items()
-                 if cat in DENY_CATS and c in observed and c not in covered)
+                 if cat in GATED and c in observed and c not in covered)
     allow = [h for h, _ in counts.most_common()
              if h in known and h not in covered
-             and known[h] not in DENY_CATS][:top_n]
+             and known[h] not in GATED][:top_n]
 
     if rows is not None:
         for head, spec in SUB.items():
@@ -199,6 +182,14 @@ def main():
     for h, n in sorted(unknown.items(), key=lambda p: -p[1]):
         if n >= 20:
             out(f"  {h:28} {n:7}")
+    out("")
+    
+    out("equivalence classes (least capable first):")
+    for name, members in EQUIV.items():
+        seen = [(m, counts.get(m, 0)) for m in members]
+        used = ", ".join(f"{m}({n})" for m, n in seen if n) or "none"
+        free = ", ".join(m for m, n in seen if not n) or "none"
+        out(f"  {name:12} used: {used:44} unused: {free}")
     out("")
 
     tiers, doc = load_policy(POLICY_IN)

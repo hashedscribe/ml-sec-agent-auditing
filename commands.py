@@ -4,6 +4,10 @@ from statistics import median
 import yaml
 
 RISK = yaml.safe_load(open("./risk.yml"))
+SUB   = RISK.pop("subcommands", {})
+GATED = set(RISK.pop("gated", []))
+EQUIV = RISK.pop("equivalents", {})
+FLAGS = RISK.pop("flags", {})
 
 PATH = "samples/sample_v2.0_claudecode.jsonl"
 THRESH = 0.95
