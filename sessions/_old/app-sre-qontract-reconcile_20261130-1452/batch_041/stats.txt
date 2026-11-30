@@ -1,0 +1,12 @@
+batch 41 of 58  (rebuild)
+25 sessions this batch, 1025 counted
+65314 commands, 128 distinct heads, median 11 heads per session
+
+previous policy against these unseen sessions:
+  blocked        0  0.00%   <-- false positives
+  prompted     225  47.77%
+  auto         246  52.23%
+
+policy changes: 1 added, 1 removed, 0 moved tier
+  Bash(mypy:*)                     new -> allow
+  Bash(pwd:*)                      allow -> dropped

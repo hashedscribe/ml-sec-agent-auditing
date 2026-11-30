@@ -148,9 +148,10 @@ def build_policy(counts, risk, rows=None, top_n=25, existing=None, subprofs=None
                   if cat in GATED and c not in observed and c not in covered)
     ask = sorted(c for c, cat in known.items()
                  if cat in GATED and c in observed and c not in covered)
-    allow = [h for h, _ in counts.most_common()
-             if h in known and h not in covered
-             and known[h] not in GATED][:top_n]
+    allow = [c for c, _ in sorted(
+        ((c, counts.get(c, 0)) for c, cat in known.items()
+         if cat not in GATED and c not in covered),
+        key=lambda p: (-p[1], p[0]))]
 
     if rows is not None:
         for head, spec in SUB.items():

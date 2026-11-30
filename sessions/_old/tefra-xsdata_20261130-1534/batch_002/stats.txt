@@ -1,0 +1,25 @@
+batch 2 of 16  (rebuild)
+25 sessions this batch, 50 counted
+8606 commands, 59 distinct heads, median 17 heads per session
+
+previous policy against these unseen sessions:
+  blocked        7  0.43%   <-- false positives
+  prompted     855  52.17%
+  auto         777  47.41%
+  201 distinct decisions, 8.0 per session
+
+policy changes: 5 added, 5 removed, 4 moved tier
+  Bash(bash:*)                     deny -> ask
+  Bash(export:*)                   deny -> ask
+  Bash(script:*)                   deny -> ask
+  Bash(sh:*)                       deny -> ask
+  Bash(basename:*)                 new -> allow
+  Bash(comm:*)                     new -> allow
+  Bash(stat:*)                     new -> allow
+  Bash(tr:*)                       new -> allow
+  Bash(uniq:*)                     new -> allow
+  Bash(date:*)                     allow -> dropped
+  Bash(md5sum:*)                   allow -> dropped
+  Bash(pwd:*)                      allow -> dropped
+  Bash(touch:*)                    allow -> dropped
+  Bash(true:*)                     allow -> dropped

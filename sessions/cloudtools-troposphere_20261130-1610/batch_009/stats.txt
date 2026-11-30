@@ -1,0 +1,12 @@
+batch 9 of 10  (rebuild)
+25 sessions this batch, 225 counted
+19562 commands, 62 distinct heads, median 11 heads per session
+
+previous policy against these unseen sessions:
+  blocked        1  0.15%   <-- false positives
+  prompted     327  50.15%
+  auto         324  49.69%
+  95 distinct decisions, 3.8 per session
+
+policy changes: 0 added, 0 removed, 1 moved tier
+  Bash(pip install:*)              deny -> ask

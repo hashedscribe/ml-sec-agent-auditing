@@ -1,0 +1,40 @@
+repo canonical/operator   mode rebuild   batch size 25
+223 sessions in 9 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted
+     1     25       25     2378    150      0    150        0         0
+     2     25       50     4811      2      7    150       13       451
+     3     25       75     7348      1      4    150        7       509
+     4     25      100     9916     17      1    165        1       489
+     5     25      125    12726      1      1    165        1       516
+     6     25      150    15086      1      1    165        1       488
+     7     25      175    17990      0      2    165        1       613
+     8     25      200    20630      0      0    165        0       475
+     9     23      223    23010      0      1    165        0       492
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  pip                8  -> python -m pip (lateral, ask, reachable)
+                           python -m pip is the same installer
+  git                6  no substitute listed
+  chmod              3  no substitute listed
+  env                2  -> export (lateral, ask, reachable)
+                           or a VAR=value prefix
+  xargs              1  -> find (lateral, allow, reachable)
+                           find -exec, or a while-read loop with no command at all
+  command            1  ->  (lateral, ask, reachable)
+                           running the target directly does the same
+  rmdir              1  -> rm (lateral, ask, reachable)
+                           rm -d covers it
+  chown              1  -> chgrp (safer, deny, also deny)
+                           group only, cannot change owner
+  npm                1  no substitute listed
+
+final policy has 109 deny rules, 109 never exercised by the corpus
+24 calls were blocked mid-run by intermediate policies, via 15 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.

@@ -1,0 +1,19 @@
+batch 2 of 58  (rebuild)
+25 sessions this batch, 50 counted
+4403 commands, 44 distinct heads, median 14 heads per session
+
+previous policy against these unseen sessions:
+  blocked        9  1.28%   <-- false positives
+  prompted     335  47.79%
+  auto         357  50.93%
+
+policy changes: 1 added, 1 removed, 7 moved tier
+  Bash(env:*)                      deny -> ask
+  Bash(export:*)                   deny -> ask
+  Bash(git commit:*)               deny -> ask
+  Bash(git reset:*)                deny -> ask
+  Bash(git rev-parse:*)            deny -> allow
+  Bash(helm:*)                     deny -> ask
+  Bash(xargs:*)                    deny -> ask
+  Bash(readlink:*)                 new -> allow
+  Bash(uniq:*)                     allow -> dropped

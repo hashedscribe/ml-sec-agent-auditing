@@ -1,0 +1,25 @@
+batch 2 of 10  (rebuild)
+25 sessions this batch, 50 counted
+3462 commands, 33 distinct heads, median 12 heads per session
+
+previous policy against these unseen sessions:
+  blocked        8  1.23%   <-- false positives
+  prompted     378  57.98%
+  auto         266  40.80%
+
+policy changes: 12 added, 1 removed, 2 moved tier
+  Bash(git checkout:*)             deny -> ask
+  Bash(git show:*)                 deny -> allow
+  Bash(base64:*)                   new -> allow
+  Bash(date:*)                     new -> allow
+  Bash(openssl:*)                  new -> allow
+  Bash(pip check:*)                new -> deny
+  Bash(pip download:*)             new -> deny
+  Bash(pip freeze:*)               new -> deny
+  Bash(pip install:*)              new -> deny
+  Bash(pip list:*)                 new -> allow
+  Bash(pip show:*)                 new -> allow
+  Bash(pip uninstall:*)            new -> deny
+  Bash(printf:*)                   new -> allow
+  Bash(stat:*)                     new -> allow
+  Bash(pip:*)                      deny -> dropped

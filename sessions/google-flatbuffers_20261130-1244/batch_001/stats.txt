@@ -1,3 +1,0 @@
-batch 1 of 22  (rebuild)
-25 sessions this batch, 25 counted
-5903 commands, 153 distinct heads, median 29 heads per session

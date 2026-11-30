@@ -1,0 +1,13 @@
+batch 6 of 16  (rebuild)
+25 sessions this batch, 150 counted
+25919 commands, 86 distinct heads, median 19 heads per session
+
+previous policy against these unseen sessions:
+  blocked        3  0.26%   <-- false positives
+  prompted     692  60.07%
+  auto         457  39.67%
+  192 distinct decisions, 7.7 per session
+
+policy changes: 0 added, 0 removed, 2 moved tier
+  Bash(pip download:*)             deny -> ask
+  Bash(rmdir:*)                    deny -> ask

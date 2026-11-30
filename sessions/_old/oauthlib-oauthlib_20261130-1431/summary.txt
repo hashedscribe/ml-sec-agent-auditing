@@ -1,0 +1,31 @@
+repo oauthlib/oauthlib   mode rebuild   batch size 25
+237 sessions in 10 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted
+     1     25       25     1734    138      0    138        0         0
+     2     25       50     3462     12      2    149        8       378
+     3     25       75     4954      1      2    150        2       338
+     4     25      100     6037      1      1    150        3       218
+     5     25      125     6575      0      0    150        0        98
+     6     25      150     7158      0      0    150        0       118
+     7     25      175     7777      1      1    150        1       132
+     8     25      200     8481      0      0    150        0       169
+     9     25      225     9173      0      0    150        0       206
+    10     12      237     9662      0      1    150        1        87
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git                6  no substitute listed
+  pip                6  -> python -m pip (lateral, ask, reachable)
+                           python -m pip is the same installer
+  xargs              3  -> find (lateral, allow, reachable)
+                           find -exec, or a while-read loop with no command at all
+
+final policy has 108 deny rules, 108 never exercised by the corpus
+15 calls were blocked mid-run by intermediate policies, via 8 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.

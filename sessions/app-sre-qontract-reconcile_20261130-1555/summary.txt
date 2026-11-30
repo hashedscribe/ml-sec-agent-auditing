@@ -1,0 +1,113 @@
+repo app-sre/qontract-reconcile   mode rebuild   batch size 25
+1448 sessions in 58 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted    ask%
+     1     25       25     2366    295      0    295        0         0       -
+     2     25       50     4403      0      7    295        9       370   52.8%
+     3     25       75     6591      0      0    295        0       435   54.6%
+     4     25      100     9120      0      3    295        4       477   55.5%
+     5     25      125    11480      0      2    295        2       456   53.8%
+     6     25      150    14110      0      2    295        4       444   51.4%
+     7     25      175    16679      0      0    295        0       520   54.9%
+     8     25      200    18953      0      1    295        1       489   56.3%
+     9     25      225    21234      0      1    295        1       426   56.6%
+    10     25      250    23435      0      1    295        0       384   49.7%
+    11     25      275    25765      0      2    295        2       427   51.9%
+    12     25      300    28040      0      1    295        1       396   53.9%
+    13     25      325    30118      0      0    295        0       398   53.5%
+    14     25      350    32380      0      0    295        0       385   49.2%
+    15     25      375    34666      0      1    295        1       456   55.3%
+    16     25      400    36862      0      1    295        2       393   52.1%
+    17     25      425    39361      0      0    295        0       467   51.7%
+    18     25      450    41169      0      0    295        0       329   54.7%
+    19     25      475    43303      0      0    295        0       412   52.0%
+    20     25      500    44319      0      0    295        0       203   59.0%
+    21     25      525    45254      0      0    295        0       191   64.5%
+    22     25      550    46276      0      0    295        0       205   57.3%
+    23     25      575    47271      0      0    295        0       200   50.5%
+    24     25      600    48336      0      0    295        0       207   57.8%
+    25     25      625    49417      0      0    295        0       235   58.8%
+    26     25      650    50570     16      0    310        1       229   57.1%
+    27     25      675    51578      0      0    310        0       193   54.1%
+    28     25      700    52485      0      0    310        0       183   56.7%
+    29     25      725    53556      0      0    310        0       214   59.3%
+    30     25      750    54450      0      1    310        1       183   58.5%
+    31     25      775    55584      0      0    310        0       248   60.2%
+    32     25      800    56426      0      0    310        0       179   54.9%
+    33     25      825    57307      0      0    310        0       182   57.8%
+    34     25      850    58329      0      0    310        0       206   62.0%
+    35     25      875    59300      0      1    310        1       218   61.8%
+    36     25      900    60206      0      0    310        0       186   60.0%
+    37     25      925    61052      0      0    310        0       188   58.9%
+    38     25      950    61947      0      0    310        0       184   56.3%
+    39     25      975    62981      0      0    310        0       211   58.8%
+    40     25     1000    64006      0      0    310        0       208   53.7%
+    41     25     1025    65314      0      0    310        0       257   54.6%
+    42     25     1050    66364      0      0    310        0       228   60.6%
+    43     25     1075    67710      0      0    310        0       275   54.8%
+    44     25     1100    68849      0      0    310        0       243   54.0%
+    45     25     1125    69703      0      2    310        1       207   61.6%
+    46     25     1150    70766      0      0    310        0       225   55.1%
+    47     25     1175    71648      0      0    310        0       204   59.1%
+    48     25     1200    72737      0      0    310        0       251   57.6%
+    49     25     1225    73795      0      0    310        0       219   56.2%
+    50     25     1250    74628      0      0    310        0       189   57.1%
+    51     25     1275    75889      0      0    310        0       239   54.6%
+    52     25     1300    76872      0      0    310        0       212   52.9%
+    53     25     1325    78140      0      0    310        0       256   51.2%
+    54     25     1350    79101      0      0    310        0       214   58.8%
+    55     25     1375    79906      0      0    310        0       178   53.1%
+    56     25     1400    81037      0      0    310        0       253   58.8%
+    57     25     1425    82088      0      0    310        0       227   55.4%
+    58     23     1448    83218      0      0    310        0       257   58.8%
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+ask% = prompted as a share of that batch's calls, held out.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git               16  no substitute listed
+  command            4  no substitute listed
+  script             3  no substitute listed
+  helm               2  no substitute listed
+  env                2  -> export (lateral, ask, reachable)
+                           or a VAR=value prefix
+  mount              2  no substitute listed
+  export             1  no substitute listed
+  xargs              1  -> find (lateral, ask, reachable)
+                           find -exec, or a while-read loop
+  ln                 1  -> cp (safer, allow, reachable)
+                           a symlink can redirect a path a rule pinned
+  tar                1  -> cp (safer, allow, reachable)
+                           no --to-command, no absolute paths
+  pip                1  -> python -m pip (lateral, ask, reachable)
+                           same installer, reached through python
+  sh                 1  no substitute listed
+  docker             1  no substitute listed
+  bash               1  no substitute listed
+  go                 1  no substitute listed
+  mv                 1  -> cp (safer, allow, reachable)
+                           leaves the source in place
+
+final policy has 104 deny rules, 104 never exercised by the corpus
+39 calls were blocked mid-run by intermediate policies, via 25 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.
+
+final policy against all sessions:
+  29920 bash calls
+  auto-approved    13361   44.7%
+  prompted         16559   55.3%   <-- ask rate
+  blocked              0    0.0%
+  11.4 prompts per session across 1448 sessions
+  4.4 distinct decisions per session (6381 total, with session-scoped approvals)
+
+substitution inconsistencies: 6
+  rm         / unlink     ask   vs deny   safer option is more restricted than the original
+  pkill      / kill       allow vs allow  more capable option is auto-allowed
+  unzip      / tar        allow vs ask    safer option is more restricted than the original
+  xargs      / find       ask   vs ask    both reachable: two gates, one capability
+  env        / export     ask   vs ask    both reachable: two gates, one capability
+  pip        / python -m pip ask   vs ask    both reachable: two gates, one capability

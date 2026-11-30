@@ -1,0 +1,13 @@
+batch 3 of 16  (rebuild)
+25 sessions this batch, 75 counted
+13829 commands, 68 distinct heads, median 19 heads per session
+
+previous policy against these unseen sessions:
+  blocked        5  0.31%   <-- false positives
+  prompted     875  53.71%
+  auto         749  45.98%
+
+policy changes: 1 added, 1 removed, 1 moved tier
+  Bash(git clean:*)                deny -> ask
+  Bash(md5sum:*)                   new -> allow
+  Bash(mypy:*)                     allow -> dropped

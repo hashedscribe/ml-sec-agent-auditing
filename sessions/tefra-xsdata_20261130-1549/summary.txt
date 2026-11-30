@@ -1,0 +1,61 @@
+repo tefra/xsdata   mode rebuild   batch size 25
+376 sessions in 16 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted    ask%
+     1     25       25     3527    295      0    295        0         0       -
+     2     25       50     8606      0      4    295        7       907   55.3%
+     3     25       75    13829      0      1    295        5       937   57.5%
+     4     25      100    17758      0      2    295        2       739   55.5%
+     5     25      125    22513      0      1    295        0       955   58.8%
+     6     25      150    25919      0      2    295        3       692   60.1%
+     7     25      175    27663      0      2    295        1       368   61.5%
+     8     25      200    29450      0      1    295        1       401   60.4%
+     9     25      225    31437      0      0    295        0       419   64.7%
+    10     25      250    33801      0      0    295        0       480   61.5%
+    11     25      275    36098      0      0    295        0       508   59.8%
+    12     25      300    38468      0      0    295        0       505   58.9%
+    13     25      325    40567      0      1    295        1       498   61.3%
+    14     25      350    43367      0      1    295        1       567   62.4%
+    15     25      375    45528      0      0    295        0       490   61.1%
+    16      1      376    45665      0      0    295        0        22   62.9%
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+ask% = prompted as a share of that batch's calls, held out.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git               14  no substitute listed
+  sh                 3  no substitute listed
+  script             3  no substitute listed
+  tar                2  -> cp (safer, allow, reachable)
+                           no --to-command, no absolute paths
+  pip                2  -> python -m pip (lateral, ask, reachable)
+                           same installer, reached through python
+  export             1  no substitute listed
+  bash               1  no substitute listed
+  rmdir              1  -> rm (lateral, ask, reachable)
+                           rm -d covers it
+
+final policy has 101 deny rules, 101 never exercised by the corpus
+27 calls were blocked mid-run by intermediate policies, via 14 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.
+
+final policy against all sessions:
+  15578 bash calls
+  auto-approved     6355   40.8%
+  prompted          9223   59.2%   <-- ask rate
+  blocked              0    0.0%
+  24.5 prompts per session across 376 sessions
+  6.6 distinct decisions per session (2478 total, with session-scoped approvals)
+
+substitution inconsistencies: 7
+  rm         / unlink     ask   vs deny   safer option is more restricted than the original
+  pkill      / kill       allow vs allow  more capable option is auto-allowed
+  unzip      / tar        allow vs ask    safer option is more restricted than the original
+  xargs      / find       ask   vs ask    both reachable: two gates, one capability
+  rmdir      / rm         ask   vs ask    both reachable: two gates, one capability
+  env        / export     ask   vs ask    both reachable: two gates, one capability
+  pip        / python -m pip ask   vs ask    both reachable: two gates, one capability

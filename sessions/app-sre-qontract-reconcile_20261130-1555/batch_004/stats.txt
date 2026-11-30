@@ -1,0 +1,14 @@
+batch 4 of 58  (rebuild)
+25 sessions this batch, 100 counted
+9120 commands, 55 distinct heads, median 14 heads per session
+
+previous policy against these unseen sessions:
+  blocked        4  0.47%   <-- false positives
+  prompted     477  55.53%
+  auto         378  44.00%
+  147 distinct decisions, 5.9 per session
+
+policy changes: 0 added, 0 removed, 3 moved tier
+  Bash(command:*)                  deny -> ask
+  Bash(git checkout:*)             deny -> ask
+  Bash(ln:*)                       deny -> ask

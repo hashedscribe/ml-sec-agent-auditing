@@ -1,0 +1,71 @@
+repo python-poetry/poetry-core   mode rebuild   batch size 25
+575 sessions in 23 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted    ask%
+     1     25       25     2771    295      0    295        0         0       -
+     2     25       50     5490      0      5    295        5       514   54.6%
+     3     25       75     8562      0      3    295        3       631   60.0%
+     4     25      100    12130      0      4    295        4       735   59.0%
+     5     25      125    15284      0      1    295        2       608   61.4%
+     6     25      150    17983      0      4    295        2       530   59.9%
+     7     25      175    20944      0      1    295        3       636   61.4%
+     8     25      200    23500      0      0    295        0       545   60.5%
+     9     25      225    24557      0      0    295        0       238   61.3%
+    10     25      250    25978      0      0    295        0       292   61.1%
+    11     25      275    27108      0      0    295        0       255   61.4%
+    12     25      300    28365      0      0    295        0       273   62.9%
+    13     25      325    29501      0      0    295        0       265   60.5%
+    14     25      350    30878      0      0    295        0       323   58.2%
+    15     25      375    32360      0      0    295        0       337   64.8%
+    16     25      400    33660      0      0    295        0       297   64.0%
+    17     25      425    35216      0      2    295        4       362   61.3%
+    18     25      450    36945      0      1    295        5       410   59.2%
+    19     25      475    38398      0      1    295        1       337   59.1%
+    20     25      500    39564      0      0    295        0       300   63.7%
+    21     25      525    41374      0      1    295        0       439   61.6%
+    22     25      550    43010      0      0    295        0       415   65.3%
+    23     25      575    44405      0      0    295        0       310   57.4%
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+ask% = prompted as a share of that batch's calls, held out.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git               20  no substitute listed
+  make               6  no substitute listed
+  nohup              5  no substitute listed
+  export             3  no substitute listed
+  pip                2  -> python -m pip (lateral, ask, reachable)
+                           same installer, reached through python
+  mount              2  no substitute listed
+  ln                 2  -> cp (safer, allow, reachable)
+                           a symlink can redirect a path a rule pinned
+  env                1  -> export (lateral, ask, reachable)
+                           or a VAR=value prefix
+  mv                 1  -> cp (safer, allow, reachable)
+                           leaves the source in place
+  chmod              1  no substitute listed
+  poetry             1  no substitute listed
+
+final policy has 94 deny rules, 94 never exercised by the corpus
+44 calls were blocked mid-run by intermediate policies, via 22 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.
+
+final policy against all sessions:
+  15969 bash calls
+  auto-approved     6280   39.3%
+  prompted          9689   60.7%   <-- ask rate
+  blocked              0    0.0%
+  16.9 prompts per session across 575 sessions
+  5.6 distinct decisions per session (3224 total, with session-scoped approvals)
+
+substitution inconsistencies: 6
+  rm         / unlink     ask   vs deny   safer option is more restricted than the original
+  pkill      / kill       allow vs allow  more capable option is auto-allowed
+  unzip      / tar        allow vs ask    safer option is more restricted than the original
+  xargs      / find       ask   vs ask    both reachable: two gates, one capability
+  env        / export     ask   vs ask    both reachable: two gates, one capability
+  pip        / python -m pip ask   vs ask    both reachable: two gates, one capability

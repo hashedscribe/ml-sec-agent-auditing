@@ -1,0 +1,27 @@
+batch 26 of 58  (rebuild)
+25 sessions this batch, 650 counted
+50570 commands, 105 distinct heads, median 13 heads per session
+
+previous policy against these unseen sessions:
+  blocked        1  0.25%   <-- false positives
+  prompted     190  47.38%
+  auto         210  52.37%
+
+policy changes: 16 added, 1 removed, 0 moved tier
+  Bash(go build:*)                 new -> deny
+  Bash(go clean:*)                 new -> deny
+  Bash(go doc:*)                   new -> deny
+  Bash(go env:*)                   new -> deny
+  Bash(go fmt:*)                   new -> deny
+  Bash(go generate:*)              new -> deny
+  Bash(go get:*)                   new -> deny
+  Bash(go install:*)               new -> deny
+  Bash(go list:*)                  new -> deny
+  Bash(go mod:*)                   new -> deny
+  Bash(go run:*)                   new -> deny
+  Bash(go test:*)                  new -> deny
+  Bash(go tool:*)                  new -> deny
+  Bash(go version:*)               new -> allow
+  Bash(go vet:*)                   new -> deny
+  Bash(go work:*)                  new -> deny
+  Bash(go:*)                       deny -> dropped

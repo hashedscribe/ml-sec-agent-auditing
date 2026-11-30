@@ -1,0 +1,49 @@
+repo oauthlib/oauthlib   mode rebuild   batch size 25
+237 sessions in 10 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted    ask%
+     1     25       25     1734    289      0    289        0         0       -
+     2     25       50     3462      7      3    295        9       405   62.1%
+     3     25       75     4954      0      2    295        2       363   61.2%
+     4     25      100     6037      0      1    295        3       246   57.1%
+     5     25      125     6575      0      0    295        0       123   48.4%
+     6     25      150     7158      0      0    295        0       147   54.0%
+     7     25      175     7777      0      1    295        1       160   55.9%
+     8     25      200     8481      0      0    295        0       187   60.1%
+     9     25      225     9173      0      0    295        0       228   65.0%
+    10     12      237     9662      0      1    295        1        95   55.2%
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+ask% = prompted as a share of that batch's calls, held out.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git                6  no substitute listed
+  pip                6  -> python -m pip (lateral, ask, reachable)
+                           same installer, reached through python
+  xargs              3  -> find (lateral, ask, reachable)
+                           find -exec, or a while-read loop
+  openssl            1  -> base64 (safer, allow, reachable)
+                           openssl s_client also opens connections
+
+final policy has 113 deny rules, 113 never exercised by the corpus
+16 calls were blocked mid-run by intermediate policies, via 9 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.
+
+final policy against all sessions:
+  4003 bash calls
+  auto-approved     1632   40.8%
+  prompted          2371   59.2%   <-- ask rate
+  blocked              0    0.0%
+  10.0 prompts per session across 237 sessions
+  3.4 distinct decisions per session (796 total, with session-scoped approvals)
+
+substitution inconsistencies: 5
+  rm         / unlink     ask   vs deny   safer option is more restricted than the original
+  pkill      / kill       allow vs allow  more capable option is auto-allowed
+  unzip      / tar        allow vs deny   safer option is more restricted than the original
+  xargs      / find       ask   vs ask    both reachable: two gates, one capability
+  pip        / python -m pip ask   vs ask    both reachable: two gates, one capability

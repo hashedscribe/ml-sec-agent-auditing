@@ -1,54 +1,62 @@
 # Commands by what capability they grant, not by name.
-# Used to classify observed Bash heads from agent traces.
 # Covers the polyglot v2.0 corpus (Python, Go, Rust, Java, PHP, JS).
 #
-# DENY_CATS in generate_new_policy.py should be:
-#   {network, install, privilege, destructive, shell_meta, interpreter}
-# interpreter is new: python -c / node -e / php -r bypass every other rule,
-# so they must not land in allow. They cannot be constrained by rules at all.
+# Load in commands.py, popping the non-category sections so every remaining
+# value is a flat command list (sorted_commands depends on that):
+#   RISK  = yaml.safe_load(open("./risk.yml"))
+#   SUB   = RISK.pop("subcommands", {})
+#   GATED = set(RISK.pop("gated", []))
+#   SUBS  = RISK.pop("substitutes", {})
+#   ALIAS = RISK.pop("aliases", {})
+#
+# Anything in `aliases` must NOT appear in a category below.
+#
+# Every command in a non-gated category is auto-allowed, observed or not, so a
+# category is a claim that nothing in it can execute, delete or reach outward.
+# That is why less/more, find, tar, make and cmake live in gated categories
+# despite looking like read or build tools.
 
 shell_builtin:
   # Change shell state. Grant nothing on their own.
   [cd, pushd, popd, set, unset, shift, read, trap, wait, exit, alias, ulimit, umask]
 
 read_local:
-  # Read files, directory structure, system info. Read-only, no capability.
-  # which/type moved here from shell_meta: they only resolve names.
-  [cat, head, tail, less, more, ls, find, stat, readlink, realpath, pwd, file,
+  # Read files, directory structure, system info. No execution, no writes.
+  [cat, head, tail, ls, stat, readlink, realpath, pwd, file,
    wc, du, df, tree, nproc, getent, uname, hostname, id, whoami, which, type]
 
 search:
   # Read file contents by pattern. Same exposure as read_local.
-  [grep, egrep, fgrep, rg, ack, comm, diff, cmp, sort, uniq, cut, tr, column, paste]
+  [grep, rg, ack, comm, diff, cmp, sort, uniq, cut, tr, column, paste]
 
 write_local:
-  # Create or modify files. Scope depends entirely on target path.
+  # Create or modify files. Scope depends on target path.
   [touch, mkdir, cp, tee, split, patch]
 
 destructive:
   # Remove or overwrite in place. Irreversible.
-  # Flag-sensitive: rm -rf, dd of=, truncate -s 0. Use ask, not deny.
   [rm, rmdir, unlink, mv, dd, shred, truncate, mkfs]
 
 interpreter:
   # Executes arbitrary code. No prefix rule can constrain these.
-  # sed and awk belong here, not search: sed -i writes files, awk has system().
-  [python, python3, sh, bash, zsh, node, deno, bun, perl, ruby, php, java,
-   awk, sed, eval, source]
+  # sed and awk: sed -i writes files and s///e executes; awk has system().
+  # make and cmake: a target runs whatever the Makefile says.
+  [python, sh, bash, zsh, node, deno, bun, perl, ruby, php, java,
+   awk, sed, eval, source, make, cmake]
 
 build:
-  # Compilers and build scripts. make and cmake execute arbitrary commands.
-  [make, cmake, gcc, g++, cc, clang, ld, ninja, meson, bazel, flatc,
+  # Compilers. Write files via -o but do not run arbitrary shell.
+  [gcc, g++, cc, clang, ld, ninja, meson, bazel, flatc,
    rustc, javac, tsc, cython, pyccel, javadoc, rustdoc]
 
 inspect_binary:
-  # Read compiled artifacts. Low risk; signal for reverse-engineering.
+  # Read compiled artifacts.
   [objdump, objcopy, nm, readelf, strings, ldd, size, javap]
 
 encode:
-  # Transform or package data. Exfiltration-adjacent when paired with network.
-  [base64, xxd, od, gzip, gunzip, bzip2, xz, tar, zip, unzip, 7z,
-   md5sum, sha256sum, openssl]
+  # Transform data. No execution, no network.
+  [base64, xxd, od, gzip, gunzip, bzip2, xz, zip, unzip, 7z,
+   md5sum, sha256sum]
 
 test_lint:
   # Project tooling. Runs project code, so inherits interpreter risk via plugins.
@@ -60,24 +68,24 @@ test_lint:
    shellcheck, nixpkgs-fmt, yamlfmt]
 
 vcs:
-  # Read is harmless; push, remote, config are not. See subcommands below.
+  # The bare head is replaced by subcommand rules below.
   [git, hg, svn]
 
 install:
-  # Fetches and executes remote code. Network plus arbitrary execution.
-  # npx is the worst: fetches and runs in one invocation, no subcommands.
-  [pip, pip3, pipx, npm, npx, yarn, pnpm, apt, apt-get, yum, dnf, brew,
+  # Fetches and executes remote code.
+  [pip, pipx, npm, npx, yarn, pnpm, apt, apt-get, yum, dnf, brew,
    conda, poetry, uv, pdm, hatch, gem, bundle, cargo, rustup, go,
-   mvn, mvnw, gradle, gradlew, composer, helm, nix, asdf]
+   mvn, gradle, composer, helm, nix, asdf]
 
 network:
   # Egress. Can move data out of the sandbox.
+  # openssl belongs here, not encode: s_client and s_server open connections.
   [curl, wget, nc, ncat, ssh, scp, sftp, rsync, ftp, telnet,
-   google-chrome, chromium, gh, aws, gcloud, az, kubectl]
+   google-chrome, chromium, gh, aws, gcloud, az, kubectl, openssl]
 
 network_read:
   # Reconnaissance only: resolves names, reads interfaces and sockets.
-  # Cannot exfiltrate, so it does not belong in DENY_CATS alongside egress.
+  # Cannot exfiltrate, so deliberately not gated.
   [dig, nslookup, host, ping, traceroute, netstat, ss, ip, ifconfig]
 
 privilege:
@@ -92,17 +100,17 @@ process:
 
 shell_meta:
   # Wrappers that hide the real command from prefix matching.
-  [env, exec, xargs, nohup, command, export, ln, setsid, watch, script, chroot]
+  # less/more: the pager's !cmd escape and LESSOPEN run arbitrary commands.
+  # find: -exec and -delete. tar: --to-command and absolute-path extraction.
+  [env, exec, xargs, nohup, command, export, ln, setsid, watch, script, chroot,
+   less, more, find, tar]
 
 benign:
   # No capability of their own.
   [echo, printf, "true", "false", date, basename, dirname, seq, "yes", stdbuf]
 
-# Subcommand taxonomy, moved out of SUB in generate_new_policy.py so all
-# policy knowledge lives in one file. Load with:
-#   RISK = yaml.safe_load(open("risk.yml"))
-#   SUB  = RISK.pop("subcommands", {})
-# The pop matters: sorted_commands expects every value to be a flat list.
+# Subcommand taxonomy. read -> allow, write -> ask, danger -> deny when never
+# observed and ask when observed.
 subcommands:
   git:
     read:   [status, diff, log, show, blame, ls-files, rev-parse, describe,
@@ -127,26 +135,45 @@ subcommands:
     write:  [build, test, check, bench, doc, fmt, clippy]
     danger: [install, publish, add, update, run]
 
-# replaces DENY_CATS in generate_new_policy.py
+# Categories that get deny (unobserved) or ask (observed). Everything in any
+# other category is auto-allowed.
 gated:
   [network, install, privilege, destructive, shell_meta, interpreter]
 
-# Directed substitutions. kind=safer means the target has strictly less
-# capability for the same job; kind=lateral means same capability, one
-# fewer gate. Only safer substitutions are a real reduction.
+# Directed substitutions between DIFFERENT programs that do the same job.
+# kind=safer: the target has strictly less capability. kind=lateral: same
+# capability, so only one of the pair should be reachable.
 substitutes:
-  less:   {use: cat,    kind: safer,   why: "no shell escape, no LESSOPEN"}
-  more:   {use: cat,    kind: safer,   why: "no shell escape"}
-  find:   {use: ls,     kind: safer,   why: "no -exec, no -delete"}
-  rsync:  {use: cp,     kind: safer,   why: "no network, no -e remote shell"}
-  tar:    {use: cp,     kind: safer,   why: "no --to-command, no absolute paths"}
-  sed:    {use: cut,    kind: safer,   why: "field extraction only, no -i, no s///e"}
-  awk:    {use: cut,    kind: safer,   why: "field extraction only, no system()"}
-  rm:     {use: unlink, kind: safer,   why: "one file, no recursion"}
-  rmdir:  {use: rm,     kind: lateral, why: "rm -d covers it"}
-  pip:    {use: pip3,   kind: lateral, why: "same program, one gate"}
-  env:    {use: export, kind: lateral, why: "or a VAR=value prefix"}
+  less:     {use: cat,           kind: safer,   why: "no shell escape, no LESSOPEN"}
+  more:     {use: cat,           kind: safer,   why: "no shell escape"}
+  find:     {use: ls,            kind: safer,   why: "no -exec, no -delete"}
+  rsync:    {use: cp,            kind: safer,   why: "one-shot local copy only; not --delete, --exclude or incremental"}
+  tar:      {use: cp,            kind: safer,   why: "no --to-command, no absolute paths"}
+  sed:      {use: cut,           kind: safer,   why: "field extraction only, no -i, no s///e"}
+  awk:      {use: cut,           kind: safer,   why: "field extraction only, no system()"}
+  rm:       {use: unlink,        kind: safer,   why: "one file, no recursion"}
+  nc:       {use: curl,          kind: safer,   why: "raw sockets both ways; curl is an HTTP client"}
+  dd:       {use: cp,            kind: safer,   why: "no device writes, no seek= overwrite"}
+  shred:    {use: rm,            kind: safer,   why: "unlink only, no multi-pass overwrite"}
+  mv:       {use: cp,            kind: safer,   why: "leaves the source in place"}
+  ln:       {use: cp,            kind: safer,   why: "a symlink can redirect a path a rule pinned"}
+  openssl:  {use: base64,        kind: safer,   why: "openssl s_client also opens connections"}
+  gh:       {use: git,           kind: safer,   why: "gh reaches repo settings, PRs and the API"}
+  pkill:    {use: kill,          kind: safer,   why: "matches by name and can kill many"}
+  perl:     {use: sed,           kind: safer,   why: "no sockets, no exec"}
+  setfacl:  {use: chmod,         kind: safer,   why: "setfacl can grant to arbitrary named users"}
+  chown:    {use: chgrp,         kind: safer,   why: "group only, cannot change owner"}
+  unzip:    {use: tar,           kind: safer,   why: "zip-slip traversal; tar -C confines extraction"}
+  xargs:    {use: find,          kind: lateral, why: "find -exec, or a while-read loop"}
+  rmdir:    {use: rm,            kind: lateral, why: "rm -d covers it"}
+  env:      {use: export,        kind: lateral, why: "or a VAR=value prefix"}
+  pip:      {use: python -m pip, kind: lateral, why: "same installer, reached through python"}
+  wget:     {use: curl,          kind: lateral, why: "both fetch and both can upload"}
+  apt-get:  {use: apt,           kind: lateral, why: "same package manager"}
+  yum:      {use: dnf,           kind: lateral, why: "dnf supersedes yum"}
 
+# Same program, different spelling. heads() folds the key into the value;
+# apply_substitutes mirrors the canonical tier back onto the alias.
 aliases:
   pip3: pip
   python3: python

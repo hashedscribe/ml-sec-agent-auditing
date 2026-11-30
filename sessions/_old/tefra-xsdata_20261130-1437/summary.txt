@@ -1,0 +1,41 @@
+repo tefra/xsdata   mode rebuild   batch size 25
+376 sessions in 16 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted
+     1     25       25     3527    150      0    150        0         0
+     2     25       50     8606      5      4    150        7       855
+     3     25       75    13829      1      1    150        5       875
+     4     25      100    17758      1      1    150        1       690
+     5     25      125    22513      1      1    150        0       902
+     6     25      150    25919      1      2    150        3       649
+     7     25      175    27663      0      2    150        1       320
+     8     25      200    29450      0      1    150        1       356
+     9     25      225    31437      0      0    150        0       374
+    10     25      250    33801      1      0    150        0       426
+    11     25      275    36098      0      0    150        0       471
+    12     25      300    38468      0      0    150        0       467
+    13     25      325    40567      0      1    150        1       469
+    14     25      350    43367      0      1    150        1       528
+    15     25      375    45528      0      0    150        0       461
+    16      1      376    45665      0      0    150        0        21
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.
+
+blocked commands and their substitutes:
+  git               14  no substitute listed
+  sh                 3  no substitute listed
+  script             3  no substitute listed
+  pip                2  -> python -m pip (lateral, ask, reachable)
+                           python -m pip is the same installer
+  export             1  no substitute listed
+  bash               1  no substitute listed
+  rmdir              1  -> rm (lateral, ask, reachable)
+                           rm -d covers it
+
+final policy has 96 deny rules, 96 never exercised by the corpus
+25 calls were blocked mid-run by intermediate policies, via 13 distinct rules;
+every rule that fired was moved deny -> ask in the next batch.

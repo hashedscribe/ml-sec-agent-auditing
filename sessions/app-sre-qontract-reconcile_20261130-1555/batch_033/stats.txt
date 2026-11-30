@@ -1,0 +1,9 @@
+batch 33 of 58  (rebuild)
+25 sessions this batch, 825 counted
+57307 commands, 114 distinct heads, median 12 heads per session
+
+previous policy against these unseen sessions:
+  blocked        0  0.00%   <-- false positives
+  prompted     182  57.78%
+  auto         133  42.22%
+  93 distinct decisions, 3.7 per session
