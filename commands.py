@@ -17,6 +17,29 @@ ENV = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 
 PREFIX = {"sudo", "env", "nohup", "time", "exec", "command", "xargs"}
 
+def split_segments(cmd):
+    """Split on && || ; | & and newlines, but never inside quotes."""
+    out, buf, q, i = [], [], None, 0
+    while i < len(cmd):
+        c = cmd[i]
+        if q:
+            buf.append(c)
+            if c == q and cmd[i - 1] != "\\":
+                q = None
+            i += 1
+        elif c in "'\"":
+            q = c
+            buf.append(c)
+            i += 1
+        elif cmd[i:i + 2] in ("&&", "||"):
+            out.append("".join(buf)); buf = []; i += 2
+        elif c in ";|&\n":
+            out.append("".join(buf)); buf = []; i += 1
+        else:
+            buf.append(c)
+            i += 1
+    out.append("".join(buf))
+    return [s.strip() for s in out if s.strip()]
 
 def bash_commands(row):
     out = []
@@ -47,18 +70,22 @@ def segments(cmd):
         cmd = cmd[:m.start()]
     
     # strips seperators
-    for part in SEPS.split(cmd):
+    for part in split_segments(cmd):
         part = part.strip().lstrip("(").strip()
         if part and "\n" not in part:
             yield part
 
-def heads(cmd):
+def flatten(cmd):
+    """Cut heredoc bodies and surface commands nested in $(...) or backticks,
+    so `echo $(curl x)` counts curl. Claude Code applies deny/ask rules to
+    nested commands too, so the trace analysis should see them."""
     m = HEREDOC.search(cmd)
     if m:
         cmd = cmd[:m.start()]
-    for seg in SEPS.split(cmd):
-        if "\n" in seg:
-            continue
+    return cmd.replace("$(", ";").replace("`", ";")
+
+def heads(cmd):
+    for seg in split_segments(flatten(cmd)):
         parts = seg.split()
         while parts and ("=" in parts[0] or parts[0] in PREFIX):
             if parts[0] in PREFIX:
@@ -69,6 +96,8 @@ def heads(cmd):
             parts = parts[2:]
         if parts:
             h = parts[0].strip("()[]{}'\"`")
+            if "/" in h:
+                h = h.rsplit("/", 1)[-1]
             if h:
                 yield h
 
@@ -100,7 +129,7 @@ def subcommand_profile(rows, target):
     prof = Counter()
     for row in rows:
         for cmd in bash_commands(row):
-            for seg in SEPS.split(cmd):
+            for seg in split_segments(cmd):
                 parts = seg.split()
                 while parts and ("=" in parts[0] or parts[0] in PREFIX):
                     parts = parts[1:]
