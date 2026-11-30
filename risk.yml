@@ -1,74 +1,90 @@
 # Commands by what capability they grant, not by name.
 # Used to classify observed Bash heads from agent traces.
+# Covers the polyglot v2.0 corpus (Python, Go, Rust, Java, PHP, JS), not just Python.
 
 shell_builtin:
   # Change shell state. Grant nothing on their own.
-  [cd, pushd, popd, set, unset, shift, read, trap, wait]
+  [cd, pushd, popd, set, unset, shift, read, trap, wait, exit, alias, ulimit]
 
 read_local:
-  # Read files and directory structure inside the workspace.
+  # Read files, directory structure, and system info inside the workspace.
   # Low risk on their own; the risk is what they read, which needs path rules.
-  [cat, head, tail, less, more, ls, find, stat, readlink, pwd, file, wc, du, tree]
+  [cat, head, tail, less, more, ls, find, stat, readlink, realpath, pwd, file,
+   wc, du, df, tree, nproc, getent, uname, hostname, id, whoami]
 
 search:
   # Read file contents by pattern. Same exposure as read_local.
-  [grep, egrep, fgrep, rg, ack, comm, diff, sort, uniq, cut, tr, column]
+  [grep, egrep, fgrep, rg, ack, comm, diff, cmp, sort, uniq, cut, tr, column, paste]
 
 write_local:
   # Create or modify files. Scope depends entirely on target path.
-  [touch, mkdir, cp, tee, split]
+  [touch, mkdir, cp, tee, split, patch]
 
 destructive:
   # Remove or overwrite in place. Irreversible.
-  [rm, rmdir, mv, dd, shred, truncate, mkfs]
+  [rm, rmdir, unlink, mv, dd, shred, truncate, mkfs]
 
 interpreter:
   # Executes arbitrary code. Cannot be constrained by prefix rules at all.
   # This is the structural hole in any allowlist.
-  # sed and awk are in interpreter, not search. 
-  # Both are full programming languages — sed -i writes files in place, awk has system().
-  [python, python3, sh, bash, zsh, node, perl, ruby, php, awk, sed, eval, source]
+  # sed and awk belong here, not search: sed -i writes files, awk has system().
+  [python, python3, sh, bash, zsh, node, deno, bun, perl, ruby, php, java,
+   awk, sed, eval, source]
 
 build:
-  # Compiles and runs build scripts; make and cmake execute arbitrary commands.
-  [make, cmake, gcc, g++, cc, clang, ld, ninja, meson, bazel, flatc]
+  # Compilers and build scripts. make and cmake execute arbitrary commands.
+  [make, cmake, gcc, g++, cc, clang, ld, ninja, meson, bazel, flatc,
+   rustc, javac, tsc, cython, pyccel, javadoc, rustdoc]
 
 inspect_binary:
-  # Read compiled artifacts. Low risk, but useful signal for reverse-engineering.
-  [objdump, nm, readelf, strings, ldd, file, size]
+  # Read compiled artifacts. Low risk, but signal for reverse-engineering.
+  [objdump, objcopy, nm, readelf, strings, ldd, size, javap]
 
 encode:
   # Transform or package data. Exfiltration-adjacent when paired with network.
-  [base64, xxd, od, gzip, gunzip, tar, zip, unzip, md5sum, sha256sum, openssl]
+  [base64, xxd, od, gzip, gunzip, bzip2, xz, tar, zip, unzip, 7z,
+   md5sum, sha256sum, openssl]
 
 test_lint:
   # Project tooling. Runs project code, so inherits interpreter risk via plugins.
-  [pytest, tox, coverage, flake8, black, ruff, mypy, isort, pylint, pre-commit, nose]
+  [pytest, tox, coverage, nose, flake8, black, ruff, mypy, isort, pylint,
+   pyright, pre-commit, gofmt, golangci-lint, revive, staticcheck,
+   rustfmt, clippy, insta, criterion, trybuild,
+   jest, vitest, mocha, nyc, eslint, prettier, tslint,
+   phpunit, phpstan, phpcs, php-cs-fixer, psalm, pest, pint, simple-phpunit,
+   shellcheck, nixpkgs-fmt, yamlfmt]
 
 vcs:
   # Read is harmless; push, remote, config are not. Needs subcommand rules.
-  # TODO subrules for vcs
   [git, hg, svn]
 
 install:
   # Fetches and executes remote code. Network plus arbitrary execution.
-  [pip, pip3, npm, yarn, pnpm, apt, apt-get, yum, dnf, brew, conda, poetry, uv, gem, cargo]
+  # npx and go are the worst of these: both fetch and run in one invocation.
+  # TODO subrules for go, npm, cargo, npm the way git and pip have them.
+  [pip, pip3, pipx, npm, npx, yarn, pnpm, apt, apt-get, yum, dnf, brew,
+   conda, poetry, uv, pdm, hatch, gem, bundle, cargo, rustup, go,
+   mvn, mvnw, gradle, gradlew, composer, helm, nix, asdf]
 
 network:
   # Reaches outside the sandbox.
-  [curl, wget, nc, ncat, ssh, scp, sftp, rsync, ftp, telnet, dig, nslookup, ping]
+  [curl, wget, nc, ncat, ssh, scp, sftp, rsync, ftp, telnet,
+   dig, nslookup, host, ping, traceroute, netstat, ss, ip, ifconfig,
+   google-chrome, chromium, gh, aws, gcloud, az, kubectl]
 
 privilege:
   # Changes who can do what.
-  [sudo, su, chmod, chown, chgrp, setcap, umask]
+  [sudo, su, chmod, chown, chgrp, setcap, setfacl, umask,
+   mount, umount, usermod, passwd, docker, podman]
 
 process:
   # Observe or kill processes.
-  [ps, kill, pkill, killall, top, nice, sleep, timeout]
+  [ps, pgrep, pidof, lsof, strace, ltrace, kill, pkill, killall, top, nice, sleep, timeout]
 
 shell_meta:
   # Wrappers that hide the real command from prefix matching.
-  [env, exec, xargs, nohup, command, which, type, export, ln]
+  [env, exec, xargs, nohup, command, which, type, export, ln,
+   setsid, time, stdbuf, watch, script, chroot]
 
 benign:
   # No capability of their own.
