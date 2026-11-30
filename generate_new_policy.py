@@ -207,8 +207,11 @@ def main():
     tier_lines("ask", ask, counts, subprofs, total)
     tier_lines("allow", allow, counts, subprofs, total)
 
-    policy_out = os.path.join(OUT_DIR, f"settings_{tag}.json")
-    stats_out = os.path.join(OUT_DIR, f"stats_{tag}.txt")
+    run_dir = os.path.join(OUT_DIR, tag)
+    os.makedirs(run_dir, exist_ok=True)
+
+    policy_out = os.path.join(run_dir, "settings.json")
+    stats_out = os.path.join(run_dir, "stats.txt")
 
     with open(policy_out, "w", encoding="utf-8") as f:
         json.dump(merge_policy(doc, allow, deny, ask), f, indent=2)

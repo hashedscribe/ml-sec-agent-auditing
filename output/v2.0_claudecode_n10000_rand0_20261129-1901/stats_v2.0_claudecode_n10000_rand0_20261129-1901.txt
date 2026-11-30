@@ -1,0 +1,702 @@
+run v2.0_claudecode_n10000_rand0_20261129-1901
+10000 sessions, 962187 commands, 86888 distinct heads
+median distinct heads per session: 22
+
+coverage:
+  50% of calls:    6 of 86888 heads
+  75% of calls:   19 of 86888 heads
+  90% of calls: 5942 of 86888 heads
+  95% of calls: 38779 of 86888 heads
+  99% of calls: 77267 of 86888 heads
+
+top heads:
+  grep                          135449  14.08%
+  head                          109880  11.42%
+  echo                           79099  8.22%
+  cat                            63381  6.59%
+  sed                            49362  5.13%
+  ls                             47970  4.99%
+  git                            46168  4.80%
+  tail                           45376  4.72%
+  python                         38677  4.02%
+  cd                             24015  2.50%
+  find                           14951  1.55%
+  go                             14174  1.47%
+  npx                            13900  1.44%
+  timeout                        12140  1.26%
+  rm                              7469  0.78%
+  python3                         6382  0.66%
+  cargo                           5865  0.61%
+  def                             4709  0.49%
+  mkdir                           4473  0.46%
+  sort                            3733  0.39%
+
+unclassified: 86747 heads, 78350 seen <=2 times (229857 calls, 23.9%)
+  go                             14174
+  npx                            13900
+  def                             4709
+  for                             3050
+  do                              2985
+  done                            2878
+  fn                              2677
+  gofmt                           2238
+  func                            1848
+  mvn                             1677
+  class                           1372
+  vendor/bin/phpunit              1259
+  FAIL                            1143
+  java                            1142
+  rustc                           1122
+  failed                           937
+  pub                              936
+  failing                          925
+  import                           897
+  ERROR                            686
+  function                         658
+  from                             639
+  error                            622
+  ^                                580
+  Tests:                           526
+  \n                               526
+  /                                514
+  passed                           494
+  ---                              471
+  ok                               457
+  javac                            451
+  rustfmt                          410
+  ./gradlew                        398
+  Error                            381
+  const                            358
+  warning:                         358
+  ✕                                357
+  then                             352
+  javap                            345
+  Test                             329
+  PASS                             320
+  ./node_modules/.bin/mocha        320
+  not                              307
+  #                                305
+  s                                304
+  ,                                300
+  node_modules/.bin/mocha          299
+  \                                290
+  no                               284
+  if                               284
+  new                              271
+  return                           268
+  ./vendor/bin/phpunit             268
+  fi                               267
+  FAILED                           265
+  rustup                           258
+  public                           257
+  print(m.__file__                 254
+  pending                          253
+  vendor/bin/phpstan               238
+  impl                             228
+  test                             223
+  assert                           220
+  print([p                         217
+  struct                           207
+  use                              205
+  ✓                                195
+  ✗                                186
+  :                                179
+  /tmp/cp.txt                      174
+  BUILD                            174
+  //                               168
+  ●                                162
+  Tests                            162
+  g                                155
+  time                             152
+  pyccel                           147
+  *m//g                            147
+  ^import                          146
+  OK                               138
+  warning                          136
+  case                             135
+  /usr/local/go/bin/go             135
+  var                              133
+  vendor/bin/phpcs                 133
+  pgrep                            132
+  Suites:                          130
+  vendor/bin/php-cs-fixer          128
+  print                            128
+  else                             127
+  enum                             124
+  interface                        123
+  ^from                            122
+  cannot                           121
+  while                            120
+  ^func                            119
+  ^ok                              116
+  error:                           114
+  ~/.m2/repository                 113
+  0-9]+                            113
+  FAILURES                         112
+  ./node_modules/.bin/eslint       112
+  Finished                         112
+  panicked                         111
+  error\                           110
+  ^class                           106
+  expected                         106
+  name                             105
+  ~/.m2                            104
+  panic                            104
+  .                                100
+  let                               98
+  print('ok                         98
+  is                                98
+  run                               96
+  -                                 96
+  0                                 96
+  /testbed/target/debug/rustfmt      95
+  ^FAIL                             94
+  ^from\                            93
+  private                           93
+  mod                               91
+  ##                                90
+  async                             88
+  ./target/debug/nickel             88
+  ^import\                          87
+  ×                                 86
+  empty                             85
+  print('import                     84
+  ^##                               84
+  fail                              83
+  warn                              83
+  running                           82
+  version                           82
+  ^error                            81
+  vendor/bin/psalm                  81
+  ^$                                80
+  ./target/debug/nixpkgs-fmt        80
+  ^def                              79
+  Error\                            79
+  passing                           79
+  vendor/bin/pest                   78
+  testbed                           76
+  No                                74
+  ERRORS                            73
+  tests                             73
+  failures:                         73
+  rust                              72
+  ->                                72
+  node_modules/.bin/jest            72
+  ./node_modules/.bin/jest          71
+  Error:                            70
+  b                                 70
+  ./node_modules/.bin/tsc           70
+  print(sys.path                    69
+  print(c.__file__                  68
+  Snapshots:                        68
+  -d                                68
+  AssertionError                    68
+  ###                               66
+  ./mvnw                            66
+  /testbed/target/debug/cargo-hack      66
+  p                                 66
+  static                            65
+  print('imports                    65
+  i                                 65
+  warnings.warn                     64
+  print(click.__file__              63
+  ^---                              63
+  ^\./                              62
+  s/                                61
+  +                                 61
+  does                              61
+  0-9]+\                            60
+  must                              60
+  pth                               60
+  Expected                          60
+  invalid                           60
+  print(site.getsitepackages        59
+  Cannot                            59
+  pass                              59
+  \.class$                          59
+  /testbed/target/release/gleam      59
+  /tmp/example                      59
+  Failed                            57
+  a                                 57
+  ss                                57
+  ./vendor/bin/phpstan              57
+  \n}\n                             56
+  Exception                         56
+  line_length                       56
+  /tmp/sync.sh                      56
+  $B                                56
+  ^###                              55
+  >                                 55
+  continue                          55
+  oneDNN\                           55
+  print(pandas.__file__             55
+  macro_rules!                      54
+  bundle                            52
+  require                           52
+  .venv/bin/python                  52
+  panic:                            52
+  /tmp/flow                         52
+  ^pub                              51
+  node_modules/.bin/eslint          50
+  print(sys.version                 50
+  /tmp/fortio                       50
+  default                           50
+  ./target/debug/rustfmt            50
+  Received                          50
+  in                                50
+  -->                               49
+  String                            49
+  ^\s+[0-9]+\                       49
+  TF-TRT\                           49
+  ./target/debug/pulldown-cmark      49
+  ./bin/prettier.js                 49
+  config                            48
+  sys.path.insert(0,                48
+  ^$\                               48
+  print(p                           48
+  editable                          48
+  ALL                               48
+  /tmp/runtests.sh                  48
+  get                               47
+  break                             47
+  /tmp/go/bin/go                    47
+  ./target/debug/xq                 47
+  print(moto.__file__               46
+  Running                           46
+  \s+---                            46
+  string                            46
+  void                              46
+  extends                           46
+  unexpected                        46
+  process.exit(1                    46
+  assert\                           45
+  ✘                                 45
+  null                              44
+  ^#                                44
+  Invalid                           44
+  template                          44
+  javadoc                           44
+  name:                             44
+  i++                               44
+  x                                 44
+  cuda\                             44
+  path                              43
+  console                           43
+  -I                                43
+  raise                             43
+  array                             43
+  WARNING\                          42
+  implements                        42
+  format                            42
+  unclosed                          42
+  Traceback                         42
+  print(pyccel.__file__             41
+  print(pybamm.__file__             41
+  line                              41
+  missing                           41
+  failures                          41
+  flake8\                           41
+  ✖                                 40
+  $                                 40
+  pub(crate                         40
+  trace-warnings                    40
+  protected                         40
+  k                                 40
+  %                                 39
+  import\                           39
+  \nimport                          39
+  ^[0-9]+\                          39
+  url                               39
+  int                               39
+  *                                 39
+  throw                             38
+  typeof                            38
+  ^ERROR                            38
+  paste                             38
+  E0433                             38
+  AVX\                              38
+  ^OK                               38
+  /p                                38
+  float                             38
+  /tmp/revive                       38
+  /usr/local/go/bin/gofmt           38
+  match                             37
+  1                                 37
+  sys.path.insert(0,'/testbed       37
+  status                            37
+  warn\                             37
+  ./node_modules/.bin/prettier      37
+  as                                37
+  t                                 37
+  exit                              37
+  0-9]\                             37
+  should                            37
+  getent                            36
+  end                               36
+  max-line                          36
+  INFO                              36
+  main                              36
+  jest                              36
+  ^error:                           36
+  Version                           36
+  index                             36
+  unknown                           35
+  quote                             35
+  pyright                           35
+  deprecat                          35
+  ^type                             35
+  free                              35
+  print(numpy.__version__           35
+  ^warning:                         35
+  print(pandas.__version__          35
+  build                             35
+  E                                 35
+  \nuse                             35
+  ../../node_modules/.bin/tsc       35
+  /testbed/target/debug/ska         35
+  Picked                            34
+  ^\s*$                             34
+  FAIL:                             34
+  \*                                34
+  /tmp/registry                     34
+  local                             33
+  parse                             33
+  namespace                         33
+  numpy                             33
+  at                                33
+  print('syntax                     33
+  undefined                         33
+  To                                33
+  errors                            33
+  unresolved                        32
+  __all__                           32
+  TypeError                         32
+  note:                             32
+  syntax                            32
+  c                                 32
+  composer                          32
+  /tmp/restic-new                   32
+  /tmp/nsc                          32
+  /tmp/tufbin                       32
+  INSERT                            32
+  /^                                31
+  None                              31
+  df                                31
+  found                             31
+  lint                              31
+  alias                             31
+  resolve                           31
+  list                              31
+  /testbed                          31
+  kernel                            31
+  print(pydantic.VERSION            31
+  remove                            31
+  script                            31
+  workspace                         31
+  /root/.m2                         31
+  boolean                           31
+  mismatched                        31
+  json                              31
+  print(t.__file__                  31
+  mount                             31
+  already                           31
+  ./vendor/bin/simple-phpunit       31
+  skip                              30
+  Missing                           30
+  unused                            30
+  rebuild                           30
+  /tmp/fbbuild/flatc                30
+  cmp                               30
+  /testbed/node_modules/.bin/tsc      30
+  ^Tests:                           30
+  /tmp/yamlfmt                      30
+  await                             29
+  group                             29
+  warning:\                         29
+  print([x                          29
+  Type                              29
+  RUN                               29
+  E0463                             29
+  All                               29
+  module                            29
+  warning\                          29
+  ^//                               29
+  helm                              29
+  print(s.__file__                  29
+  dict                              29
+  -t                                29
+  /tmp/helm                         29
+  vendor/bin/simple-phpunit         28
+  FAIL):                            28
+  ✔                                 28
+  WARNING                           28
+  vendor/bin/pint                   28
+  regex                             28
+  options                           28
+  black\                            28
+  _                                 28
+  oneDNN                            28
+  \",                               28
+  File                              28
+  google-chrome                     28
+  ./fortio                          28
+  regex\                            27
+  package                           27
+  <                                 27
+  Failures                          27
+  next                              27
+  pkg_resources                     27
+  netstat                           27
+  expect                            27
+  /const                            27
+  ulimit                            27
+  http                              27
+  AVX                               27
+  target                            27
+  try                               27
+  value                             27
+  Day                               27
+  validate                          27
+  /opt/conda/bin/python             27
+  select                            26
+  ●.*›                              26
+  generated                         26
+  all                               26
+  -c                                26
+  deprecated                        26
+  custom                            26
+  Caused                            26
+  insta                             26
+  duplicate                         26
+  rebuild\                          26
+  after                             26
+  fixture                           26
+  with                              26
+  Ran                               26
+  method                            26
+  never                             26
+  /testbed/target/debug/cargo-dist      26
+  ^use                              25
+  ./target/debug/xh                 25
+  skipped                           25
+  replace                           25
+  json\                             25
+  alias\                            25
+  tests/                            25
+  field                             25
+  extern                            25
+  context                           25
+  print(d.__file__                  25
+  Unknown                           25
+  cpu_feature\                      25
+  esac                              25
+  ./nsc                             25
+  setsid                            25
+  class\                            25
+  print(qiskit.__file__             25
+  ./target/debug/scratch            25
+  ./target/debug/mdq                25
+  line-length                       24
+  .*                                24
+  print(apiflask.__file__           24
+  insert                            24
+  trait                             24
+  print(site.getsitepackages()[0      24
+  print('OK                         24
+  note:\                            24
+  2                                 24
+  ^test                             24
+  nproc                             24
+  @                                 24
+  DEBUG                             24
+  line_length\                      24
+  /import                           24
+  docs                              24
+  print(jsonargparse.__file__       24
+  There                             24
+  cuda                              24
+  Warning                           24
+  print(p.__file__                  24
+  inline                            24
+  \?                                24
+  f                                 24
+  tensorflow/core\                  24
+  /tmp/abs                          24
+  type:                             23
+  exclude                           23
+  ####                              23
+  print([m                          23
+  filter                            23
+  ^##\                              23
+  ERROR\                            23
+  -v                                23
+  catch\                            23
+  -u                                23
+  table                             23
+  extends\                          23
+  aborting                          23
+  key                               23
+  cache                             23
+  SLF4J                             23
+  print(pennylane.__file__          23
+  instanceof                        23
+  /testbed/target/debug/gleam       23
+  serde                             23
+  out                               23
+  /testbed/bin/prettier.js          23
+  ~/.m2/repository/org/junit/platform/junit-platform-launcher/1.9.3/junit-platform-launcher-1.9.3.jar      23
+  delete                            22
+  Duplicate                         22
+  multiple                          22
+  trybuild                          22
+  /d                                22
+  max                               22
+  type\                             22
+  members                           22
+  line-length\                      22
+  comment                           22
+  network                           22
+  e                                 22
+  has                               22
+  namespace\                        22
+  create                            22
+  /tmp/harness/target/debug/harness      22
+  err                               22
+  ^-                                22
+  nested                            22
+  testpaths\                        22
+  ./vendor/bin/pest                 22
+  valid                             22
+  print(wtforms.__file__            22
+  SIGSEGV                           22
+  empty\                            22
+  /return                           21
+  typing                            21
+  console.log(typeof                21
+  foo                               21
+  /let                              21
+  \.java$                           21
+  MethodSource                      21
+  SKIP                              21
+  pkg_resources\                    21
+  #import                           21
+  attrs                             21
+  Options                           21
+  Array                             21
+  src                               21
+  filename                          21
+  print([n                          21
+  tsc                               21
+  types                             21
+  /use                              21
+  metadata                          21
+  /testbed/target/debug/nickel      21
+  Found                             21
+  P                                 21
+  /tmp/run.sh                       21
+  /tmp/goawk                        21
+  requires                          20
+  Compiling                         20
+  strict                            20
+  register                          20
+  same                              20
+  derive                            20
+  print(pipx.__file__               20
+  Could                             20
+  Traceback\                        20
+  EADDRINUSE                        20
+  print(sphinx.__version__          20
+  Name                              20
+  print(werkzeug.__file__           20
+  escape                            20
+  @property                         20
+  SUBFAILED                         20
+  ^export                           20
+  node_modules/.bin/prettier        20
+  constructor                       20
+  criterion                         20
+  &                                 20
+  macro                             20
+  rustdoc                           20
+  required                          20
+  can't                             20
+  description                       20
+  cuDNN                             20
+  warnings                          20
+  version\                          20
+  scope                             20
+  declared                          20
+  warnings.warn\                    20
+  ./target/debug/brush              20
+  Field                             20
+  /tmp/mockvss/sqlite3-libsql       20
+
+deny (9)
+  chgrp                              0  -
+  dnf                                0  -
+  mkfs                               0  -
+  nslookup                           0  -
+  scp                                0  -
+  setcap                             0  -
+  sftp                               0  -
+  shred                              0  -
+  yum                                0  -
+  TOTAL                              0  0.0% of all calls
+
+ask (25)
+  which                           1613  0.17%
+  xargs                           1207  0.13%
+  curl                             644  0.07%
+  type                             510  0.05%
+  yarn                             298  0.03%
+  mv                               216  0.02%
+  ln                               129  0.01%
+  pnpm                              72  0.01%
+  command                           71  0.01%
+  rmdir                             50  0.01%
+  ssh                               18  0.00%
+  conda                             14  0.00%
+  wget                              14  0.00%
+  exec                              13  0.00%
+  poetry                            10  0.00%
+  rsync                              7  0.00%
+  chown                              6  0.00%
+  truncate                           6  0.00%
+  dd                                 5  0.00%
+  ping                               5  0.00%
+  ftp                                4  0.00%
+  uv                                 3  0.00%
+  dig                                2  0.00%
+  gem                                2  0.00%
+  brew                               1  0.00%
+  TOTAL                           4920  0.5% of all calls
+
+allow (25)
+  grep                          135449  14.08%
+  head                          109880  11.42%
+  echo                           79099  8.22%
+  cat                            63381  6.59%
+  sed                            49362  5.13%
+  ls                             47970  4.99%
+  tail                           45376  4.72%
+  python                         38677  4.02%
+  cd                             24015  2.50%
+  find                           14951  1.55%
+  timeout                        12140  1.26%
+  python3                         6382  0.66%
+  mkdir                           4473  0.46%
+  sort                            3733  0.39%
+  cp                              3555  0.37%
+  node                            3396  0.35%
+  wc                              3168  0.33%
+  diff                            2543  0.26%
+  php                             2157  0.22%
+  printf                          1825  0.19%
+  awk                             1633  0.17%
+  sleep                            734  0.08%
+  tr                               693  0.07%
+  uniq                             669  0.07%
+  readlink                         643  0.07%
+  TOTAL                         655904  68.2% of all calls
+
+wrote output\settings_v2.0_claudecode_n10000_rand0_20261129-1901.json
