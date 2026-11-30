@@ -7,22 +7,22 @@ Examples:
   python fetch_samples.py -repo owner/name     # first 1000 rows from one repo
   python fetch_samples.py -repo owner/name -A  # every row from one repo
   python fetch_samples.py -A                   # everything (asks for confirmation)
-  python fetch_samples.py --list-repos         # one full pass, writes a per-repo CSV index
+
+For the list of repos in the split, use session_index.py.
 
 Notes:
   * Always streams (streaming=True), nothing is cached to disk by `datasets`.
   * -R on a stream is only approximately random: rows are shuffled inside a
     buffer (--buffer-size) and shard order is shuffled. A bigger buffer is more
-    random but slower to start.
+    random but slower to start. --seed defaults to 0, so repeated -R runs
+    return the same rows unless you change it.
   * The repo field name is not known ahead of time. The script tries common
     names and instance_id ("owner__repo-123"). Override with --repo-field.
 """
 import argparse
-import csv
 import json
 import os
 import sys
-from collections import Counter
 
 from dotenv import load_dotenv
 from datasets import load_dataset, load_dataset_builder
@@ -36,7 +36,6 @@ OUT_DIR = "samples"
 DEFAULT_N = 1000
 DEFAULT_BUFFER = 10_000
 DEFAULT_PATH = os.path.join(OUT_DIR, f"sample_{CONFIG}_{SPLIT}.jsonl")
-INDEX_PATH = os.path.join(OUT_DIR, f"repo_index_{CONFIG}_{SPLIT}.csv")
 
 REPO_KEYS = ("repo", "repo_name", "repository", "repo_full_name", "github_repo")
 
@@ -95,35 +94,7 @@ def safe_tag(s):
     return "".join(c if c.isalnum() or c in "-._" else "-" for c in s)
 
 
-# ------------------------------- commands ----------------------------------- #
-def list_repos(args):
-    n = total_rows()
-    size = f"{n:,} rows" if n else "an unknown number of rows"
-    if not confirm(f"--list-repos reads the entire split ({size}).", args.yes):
-        return
-    counts = Counter()
-    missing = 0
-    for row in open_stream():
-        r = repo_of(row, args.repo_field)
-        if r is None:
-            missing += 1
-        else:
-            counts[r] += 1
-    if not counts:
-        print("Could not find a repo field on any row. Pass --repo-field.")
-        return
-    os.makedirs(OUT_DIR, exist_ok=True)
-    with open(INDEX_PATH, "w", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        w.writerow(["repo", "rows"])
-        for r, c in counts.most_common():
-            w.writerow([r, c])
-    print(f"{len(counts)} repos, {sum(counts.values())} rows indexed, {missing} rows without a repo")
-    for r, c in counts.most_common(15):
-        print(f"  {c:6d}  {r}")
-    print(f"wrote {INDEX_PATH}")
-
-
+# -------------------------------- fetch ------------------------------------- #
 def fetch(args):
     limit = None if args.all else (args.count or DEFAULT_N)
 
@@ -179,14 +150,14 @@ def fetch(args):
                 break
 
     if written == 0:
-        print("No rows matched." + (" Try --list-repos to see exact repo names." if wanted else ""))
+        print("No rows matched." + (" Run session_index.py to see exact repo names." if wanted else ""))
     else:
         print(f"wrote {written} rows to {path}")
         if limit is not None and wanted and written < limit:
             print(f"only {written} rows exist for {args.repo} (asked for {limit})")
 
 
-# --------------------------------- cli ---------------------------------------- #
+# --------------------------------- cli -------------------------------------- #
 def parse():
     p = argparse.ArgumentParser(description="Fetch samples from Open-SWE-Traces (streaming).")
     p.add_argument("-count", "--count", type=int, help=f"number of samples (default {DEFAULT_N})")
@@ -196,7 +167,6 @@ def parse():
     p.add_argument("--seed", type=int, default=0, help="shuffle seed for -R (default 0)")
     p.add_argument("--buffer-size", type=int, default=DEFAULT_BUFFER, help="shuffle buffer for -R")
     p.add_argument("--repo-field", help="row key holding the repo name (dotted path ok)")
-    p.add_argument("--list-repos", action="store_true", help="scan the split and write a repo index CSV")
     p.add_argument("--out", help="output path (default depends on options)")
     p.add_argument("--yes", action="store_true", help="skip confirmation prompts")
     args = p.parse_args()
@@ -208,5 +178,4 @@ def parse():
 
 
 if __name__ == "__main__":
-    a = parse()
-    list_repos(a) if a.list_repos else fetch(a)
+    fetch(parse())
