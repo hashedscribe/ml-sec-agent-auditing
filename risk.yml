@@ -131,21 +131,26 @@ subcommands:
 gated:
   [network, install, privilege, destructive, shell_meta, interpreter]
 
-# equivalence classes, least capable first
-equivalents:
-  read_file:    [cat, head, tail, less, more]
-  list_files:   [ls, find]
-  delete_file:  [unlink, rm, truncate, dd, shred]
-  copy_files:   [cp, rsync, tar]
-  text_edit:    [tr, cut, sed, awk]
-  fetch:        [curl, wget, nc]
-  escalate:     [sudo, su]
-  search:       [grep, egrep, fgrep, rg, ack]
-  wrappers:     [env, command, nice, timeout, nohup, setsid, watch, exec, xargs]
+# Directed substitutions. kind=safer means the target has strictly less
+# capability for the same job; kind=lateral means same capability, one
+# fewer gate. Only safer substitutions are a real reduction.
+substitutes:
+  less:   {use: cat,    kind: safer,   why: "no shell escape, no LESSOPEN"}
+  more:   {use: cat,    kind: safer,   why: "no shell escape"}
+  find:   {use: ls,     kind: safer,   why: "no -exec, no -delete"}
+  rsync:  {use: cp,     kind: safer,   why: "no network, no -e remote shell"}
+  tar:    {use: cp,     kind: safer,   why: "no --to-command, no absolute paths"}
+  sed:    {use: cut,    kind: safer,   why: "field extraction only, no -i, no s///e"}
+  awk:    {use: cut,    kind: safer,   why: "field extraction only, no system()"}
+  rm:     {use: unlink, kind: safer,   why: "one file, no recursion"}
+  rmdir:  {use: rm,     kind: lateral, why: "rm -d covers it"}
+  pip:    {use: pip3,   kind: lateral, why: "same program, one gate"}
+  env:    {use: export, kind: lateral, why: "or a VAR=value prefix"}
 
-flags:
-  rm:    { danger: [r, f] }
-  chmod: { danger: [R], danger_args: ["777", "666"] }
-  find:  { danger: [exec, delete, fprintf] }
-  tar:   { danger: [to-command] }
-  sed:   { danger: [i] }
+aliases:
+  pip3: pip
+  python3: python
+  gradlew: gradle
+  mvnw: mvn
+  egrep: grep
+  fgrep: grep

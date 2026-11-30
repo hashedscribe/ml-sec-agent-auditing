@@ -3,11 +3,11 @@ from collections import Counter
 from statistics import median
 import yaml
 
-RISK = yaml.safe_load(open("./risk.yml"))
+RISK  = yaml.safe_load(open("./risk.yml"))
 SUB   = RISK.pop("subcommands", {})
 GATED = set(RISK.pop("gated", []))
-EQUIV = RISK.pop("equivalents", {})
-FLAGS = RISK.pop("flags", {})
+SUBS  = RISK.pop("substitutes", {})
+ALIAS = RISK.pop("aliases", {})
 
 PATH = "samples/sample_v2.0_claudecode.jsonl"
 THRESH = 0.95
@@ -102,9 +102,10 @@ def heads(cmd):
             h = parts[0].strip("()[]{}'\"`")
             if "/" in h:
                 h = h.rsplit("/", 1)[-1]
+            h = ALIAS.get(h, h)
             if h:
                 yield h
-
+                
 def load_rows(path):
     return [json.loads(l) for l in open(path, encoding="utf-8")]
 

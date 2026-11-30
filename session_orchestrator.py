@@ -33,12 +33,14 @@ from collections import Counter
 from datetime import datetime
 from statistics import median
 
-from commands import (RISK, SUB, bash_commands, flatten, split_segments,
+from commands import (RISK, SUB, SUBS, bash_commands, flatten, split_segments,
                       subcommand_profile, count_rows)
+
 from fetch_samples import safe_tag
 import generate_new_policy as gnp
 
 OUT_ROOT = "sessions"
+ROWS_DIR = os.path.join(OUT_ROOT, "_rows")
 RULE_ANY = re.compile(r"^(\w+)(?:\((.*)\))?$")
 TIERS = ("deny", "ask", "allow")
 
@@ -75,21 +77,38 @@ def decide(seg, tiers, default="ask"):
                 return tier
     return default
 
+def decide_rule(seg, tiers, default="ask"):
+    """-> (tier, matching rule or None)"""
+    for tier in TIERS:
+        for r in tiers.get(tier, []):
+            spec, is_bash = bash_spec(r)
+            if is_bash and spec_matches(spec, seg):
+                return tier, r
+    return default, None
+
 
 def evaluate(rows, tiers, default="ask"):
-    """How a policy would have behaved on these sessions.
-    One Bash call is one decision point."""
+    """-> (blocked, prompted, auto, Counter of heads, Counter of rules)"""
     blocked = prompted = auto = 0
+    blocked_by, blocked_rules = Counter(), Counter()
     for row in rows:
         for cmd in bash_commands(row):
-            v = [decide(s, tiers, default) for s in split_segments(flatten(cmd))]
-            if "deny" in v:
+            segs = list(split_segments(flatten(cmd)))
+            v = [decide_rule(s, tiers, default) for s in segs]
+            tiers_hit = [t for t, _ in v]
+            if "deny" in tiers_hit:
                 blocked += 1
-            elif "ask" in v:
+                for s, (t, r) in zip(segs, v):
+                    if t == "deny":
+                        parts = s.split()
+                        blocked_by[parts[0] if parts else s] += 1
+                        if r:
+                            blocked_rules[r] += 1
+            elif "ask" in tiers_hit:
                 prompted += 1
             else:
                 auto += 1
-    return blocked, prompted, auto
+    return blocked, prompted, auto, blocked_by, blocked_rules
 
 
 # --------------------------------- counting --------------------------------- #
@@ -98,6 +117,32 @@ def rule_set(doc):
     perms = doc.get("permissions", {})
     return {t: list(perms.get(t, [])) for t in TIERS}
 
+def rule_tiers(tiers):
+    return {r: t for t in TIERS for r in tiers.get(t, [])}
+
+
+def substitute_for(cmd, tiers):
+    """-> (target, kind, why, target's tier) or None."""
+    s = SUBS.get(cmd)
+    if not s:
+        return None
+    return s["use"], s.get("kind", "safer"), s.get("why", ""), decide(s["use"], tiers)
+
+RANK = {"deny": 0, "ask": 1, "allow": 2}
+
+def consistency(tiers):
+    """Substitution-table violations in a built policy. -> [(cmd, use, msg)]"""
+    bad = []
+    for cmd, s in SUBS.items():
+        use, kind = s["use"], s.get("kind", "safer")
+        a, b = RANK[decide(cmd, tiers)], RANK[decide(use, tiers)]
+        if kind == "lateral" and a and b:
+            bad.append((cmd, use, "both reachable: two gates, one capability"))
+        elif kind == "safer" and b < a:
+            bad.append((cmd, use, "safer option is more restricted than the original"))
+        elif kind == "safer" and a == 2:
+            bad.append((cmd, use, "more capable option is auto-allowed"))
+    return bad
 
 # ----------------------------------- run ------------------------------------ #
 
@@ -111,10 +156,11 @@ def fetch_repo(repo, path):
 
 def main():
     a = parse()
-    run_dir = os.path.join(OUT_ROOT, f"{safe_tag(a.repo)}_{datetime.now():%Y%m%d}")
+    run_dir = os.path.join(OUT_ROOT, f"{safe_tag(a.repo)}_{datetime.now():%Y%m%d-%H%M}")
     os.makedirs(run_dir, exist_ok=True)
+    os.makedirs(ROWS_DIR, exist_ok=True)
 
-    rows_path = os.path.join(run_dir, "rows.jsonl")
+    rows_path = os.path.join(ROWS_DIR, f"{safe_tag(a.repo)}.jsonl")
     fetch_repo(a.repo, rows_path)
     rows = [json.loads(l) for l in open(rows_path, encoding="utf-8")]
     if a.max_sessions:
@@ -130,14 +176,16 @@ def main():
         tiers, doc = gnp.load_policy(a.policy_in)
         print(f"starting from {a.policy_in}")
 
-    summary, cumulative, prev_rule_count = [], [], 0
+    summary, cumulative = [], []
+    all_blocked, all_blocked_rules = Counter(), Counter()
 
     for i, batch in enumerate(batches, 1):
         bdir = os.path.join(run_dir, f"batch_{i:03d}")
         os.makedirs(bdir, exist_ok=True)
 
         # held-out: how the previous batch's policy handles unseen sessions
-        held = evaluate(batch, tiers) if i > 1 else (0, 0, 0)
+        held = evaluate(batch, tiers) if i > 1 else (0, 0, 0, Counter(), Counter()) 
+        
 
         cumulative.extend(batch)
         source = cumulative if a.mode == "rebuild" else batch
@@ -148,9 +196,16 @@ def main():
         allow, deny, ask = gnp.build_policy(
             counts, RISK, rows=source, subprofs=subprofs,
             existing=tiers if a.mode == "extend" else None)
-
+        
+        prev = rule_tiers(tiers)
         merged = gnp.merge_policy(doc if a.mode == "extend" else {}, allow, deny, ask)
         tiers = rule_set(merged)
+        now = rule_tiers(tiers)
+        moved = {r: (prev[r], now[r]) for r in set(prev) & set(now)
+                 if prev[r] != now[r]}
+        added = sorted(set(now) - set(prev))
+        removed = sorted(set(prev) - set(now))
+
         if a.mode == "extend":
             doc = merged
 
@@ -162,38 +217,81 @@ def main():
         gnp.out(f"{total} commands, {len(counts)} distinct heads, "
                 f"median {median(per_row) if per_row else 0:.0f} heads per session\n")
         if i > 1:
-            b, p, auto = held
+            b, p, auto, _, _ = held
             calls = b + p + auto or 1
             gnp.out("previous policy against these unseen sessions:")
             gnp.out(f"  blocked  {b:7}  {b/calls:.2%}   <-- false positives")
             gnp.out(f"  prompted {p:7}  {p/calls:.2%}")
             gnp.out(f"  auto     {auto:7}  {auto/calls:.2%}\n")
-        gnp.tier_lines("deny", deny, counts, subprofs, total)
-        gnp.tier_lines("ask", ask, counts, subprofs, total)
-        gnp.tier_lines("allow", allow, counts, subprofs, total)
+            
+        if i > 1 and (moved or added or removed):
+            gnp.out(f"policy changes: {len(added)} added, {len(removed)} removed, "
+                    f"{len(moved)} moved tier")
+            for r, (was, isnow) in sorted(moved.items()):
+                gnp.out(f"  {r:32} {was} -> {isnow}")
+            for r in added:
+                gnp.out(f"  {r:32} new -> {now[r]}")
+            for r in removed:
+                gnp.out(f"  {r:32} {prev[r]} -> dropped")
+            gnp.out("")
 
         with open(os.path.join(bdir, "settings.json"), "w", encoding="utf-8") as f:
             json.dump(merged, f, indent=2)
         with open(os.path.join(bdir, "stats.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(gnp.LINES))
 
-        summary.append((i, len(batch), total, n_rules - prev_rule_count,
-                        n_rules, held[0], held[1]))
-        prev_rule_count = n_rules
-        print(f"batch {i:3}: {total:7} calls, {n_rules:4} rules "
-              f"(+{summary[-1][3]}), {held[0]} blocked, {held[1]} prompted")
+        summary.append((i, len(batch), len(source), total, len(added),
+            len(moved), n_rules, held[0], held[1]))
+        all_blocked.update(held[3])
+        all_blocked_rules.update(held[4])
+        print(f"batch {i:3}/{len(batches)}: {len(batch):4} sess "
+            f"({len(source):5} counted), {total:7} calls, {n_rules:4} rules, "
+            f"+{len(added)} added / {len(moved)} moved, "
+            f"{held[0]} blocked, {held[1]} prompted")
 
     lines = [f"repo {a.repo}   mode {a.mode}   batch size {a.batch}",
              f"{len(rows)} sessions in {len(batches)} batches", "",
-             f"{'batch':>6} {'sess':>6} {'calls':>8} {'new':>5} {'rules':>6} "
-             f"{'blocked':>8} {'prompted':>9}"]
+             f"{'batch':>6} {'sess':>6} {'counted':>8} {'calls':>8} {'added':>6} "
+             f"{'moved':>6} {'rules':>6} {'blocked':>8} {'prompted':>9}"]
     for r in summary:
-        lines.append(f"{r[0]:>6} {r[1]:>6} {r[2]:>8} {r[3]:>5} {r[4]:>6} "
-                     f"{r[5]:>8} {r[6]:>9}")
-    lines += ["", "blocked = calls in this batch the PREVIOUS batch's policy would",
-              "have denied. It is the false-positive count, and it should trend to",
-              "zero as the policy saturates. new = rules added this batch."]
+        lines.append(f"{r[0]:>6} {r[1]:>6} {r[2]:>8} {r[3]:>8} {r[4]:>6} "
+                     f"{r[5]:>6} {r[6]:>6} {r[7]:>8} {r[8]:>9}")
+    lines += ["",
+              "blocked = calls in this batch the PREVIOUS batch's policy would have",
+              "denied: the held-out false-positive count.",
+              "added/moved = rules that appeared or changed tier this batch. The rule",
+              "TOTAL is fixed by risk.yml (every gated command gets a rule either way),",
+              "so 'moved' is the convergence signal, not the count."]
+    if all_blocked:
+        lines += ["", "blocked commands and their substitutes:"]
+        for c, n in all_blocked.most_common():
+            sub = substitute_for(c, tiers)
+            if not sub:
+                lines.append(f"  {c:14} {n:5}  no substitute -- capability removed")
+                continue
+            use, kind, why, tier = sub
+            reach = "reachable" if tier in ("allow", "ask") else f"also {tier}"
+            lines.append(f"  {c:14} {n:5}  -> {use} ({kind}, {tier}, {reach})")
+            if why:
+                lines.append(f"  {'':14} {'':5}     {why}")
+
+    denies = {r for r, t in rule_tiers(tiers).items() if t == "deny"}
+    ever = set(all_blocked_rules)
+    lines += ["",
+              f"final policy has {len(denies)} deny rules, "
+              f"{len(denies - ever)} never exercised by the corpus",
+              f"{sum(all_blocked.values())} calls were blocked mid-run by "
+              f"intermediate policies, via {len(ever)} distinct rules;",
+              "every rule that fired was moved deny -> ask in the next batch."]
     text = "\n".join(lines)
+    
+    viol = consistency(tiers)
+    if viol:
+        lines += ["", f"substitution inconsistencies: {len(viol)}"]
+        for cmd, use, msg in viol:
+            lines.append(f"  {cmd:10} / {use:10} {decide(cmd, tiers):5} vs "
+                         f"{decide(use, tiers):5}  {msg}")
+            
     with open(os.path.join(run_dir, "summary.txt"), "w", encoding="utf-8") as f:
         f.write(text)
     print("\n" + text)

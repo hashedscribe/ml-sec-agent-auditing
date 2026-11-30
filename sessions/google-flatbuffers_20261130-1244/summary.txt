@@ -1,0 +1,32 @@
+repo google/flatbuffers   mode rebuild   batch size 25
+531 sessions in 22 batches
+
+ batch   sess  counted    calls  added  moved  rules  blocked  prompted
+     1     25       25     5903    198      0    198        0         0
+     2     25       50    11266      2     10    198       12       631
+     3     25       75    17306      1      1    198        0       733
+     4     25      100    22318      0      2    198        2       595
+     5     25      125    27582      1      2    198        3       657
+     6     25      150    33010      0      1    198        1       656
+     7     25      175    39317      0      2    198        1       781
+     8     25      200    43919      0      0    198        0       582
+     9     25      225    46159      0      0    198        0       166
+    10     25      250    47822      0      2    198        2       142
+    11     25      275    49549      0      0    198        0       147
+    12     25      300    51348      0      2    198        1       134
+    13     25      325    53187      0      1    198        1       152
+    14     25      350    54819      0      0    198        0       142
+    15     25      375    56861      0      2    198        2       147
+    16     25      400    58774      0      2    198        2       224
+    17     25      425    61130      0      0    198        0       279
+    18     25      450    63262      0      0    198        0       229
+    19     25      475    65624      0      0    198        0       277
+    20     25      500    67550      1      0    198        0       247
+    21     25      525    69604      0      1    198        1       257
+    22      6      531    70187      0      0    198        0        73
+
+blocked = calls in this batch the PREVIOUS batch's policy would have
+denied: the held-out false-positive count.
+added/moved = rules that appeared or changed tier this batch. The rule
+TOTAL is fixed by risk.yml (every gated command gets a rule either way),
+so 'moved' is the convergence signal, not the count.

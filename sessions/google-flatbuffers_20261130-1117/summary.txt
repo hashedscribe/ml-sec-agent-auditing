@@ -1,0 +1,30 @@
+repo google/flatbuffers   mode rebuild   batch size 25
+531 sessions in 22 batches
+
+ batch   sess    calls   new  rules  blocked  prompted
+     1     25     5903   198    198        0         0
+     2     25    11266     0    198       12       631
+     3     25    17306     0    198        0       733
+     4     25    22318     0    198        2       595
+     5     25    27582     0    198        3       657
+     6     25    33010     0    198        1       656
+     7     25    39317     0    198        1       781
+     8     25    43919     0    198        0       582
+     9     25    46159     0    198        0       166
+    10     25    47822     0    198        2       142
+    11     25    49549     0    198        0       147
+    12     25    51348     0    198        1       134
+    13     25    53187     0    198        1       152
+    14     25    54819     0    198        0       142
+    15     25    56861     0    198        2       147
+    16     25    58774     0    198        2       224
+    17     25    61130     0    198        0       279
+    18     25    63262     0    198        0       229
+    19     25    65624     0    198        0       277
+    20     25    67550     0    198        0       247
+    21     25    69604     0    198        1       257
+    22      6    70187     0    198        0        73
+
+blocked = calls in this batch the PREVIOUS batch's policy would
+have denied. It is the false-positive count, and it should trend to
+zero as the policy saturates. new = rules added this batch.

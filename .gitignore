@@ -4,3 +4,5 @@ venv/
 .env
 samples/
 index/
+sessions/_rows
+output/_old

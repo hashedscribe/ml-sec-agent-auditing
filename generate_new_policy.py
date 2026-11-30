@@ -40,7 +40,7 @@ def fetch_samples(n=SAMPLE_N, seed=SEED, path=SAMPLE_PATH):
 
 
 def run_tag(n=SAMPLE_N, seed=SEED):
-    return f"{CONFIG}_{SPLIT}_n{n}_rand{seed}_{datetime.now():%Y%m%d-%H%M}"
+    return f"{CONFIG}_{datetime.now():%Y%m%d-%H%M}_{SPLIT}_n{n}_rand{seed}"
 
 
 def clear_samples(dirname="samples"):
@@ -80,6 +80,57 @@ def merge_policy(doc, allow, deny, ask):
     perms["defaultMode"] = "ask"
     return res
 
+
+RANK = {"deny": 0, "ask": 1, "allow": 2}
+
+
+def apply_substitutes(allow, ask, deny, counts):
+    """Make the policy consistent with ALIAS and SUBS.
+
+    1. every alias spelling inherits its canonical head's tier
+    2. lateral pairs keep one gate: the less-used side is denied
+    3. a safer substitute is at least as reachable as its original
+    """
+    lists = {"allow": allow, "ask": ask, "deny": deny}
+
+    def tier_of(c):
+        for t in ("deny", "ask", "allow"):
+            if c in lists[t]:
+                return t
+        return None
+
+    def move(c, t):
+        for lst in lists.values():
+            while c in lst:
+                lst.remove(c)
+        lists[t].append(c)
+
+    for alt, canon in ALIAS.items():
+        t = tier_of(canon)
+        if t:
+            move(alt, t)
+        for tname, lst in list(lists.items()):
+            for r in list(lst):
+                if r.startswith(canon + " "):
+                    mirror = alt + r[len(canon):]
+                    if tier_of(mirror) is None:
+                        lists[tname].append(mirror)
+
+    for cmd, s in SUBS.items():
+        if s.get("kind") != "lateral":
+            continue
+        use = s["use"]
+        if tier_of(cmd) in ("allow", "ask") and tier_of(use) in ("allow", "ask"):
+            move(cmd if counts.get(cmd, 0) <= counts.get(use, 0) else use, "deny")
+
+    for cmd, s in SUBS.items():
+        if s.get("kind") != "safer":
+            continue
+        use, a, b = s["use"], tier_of(cmd), tier_of(s["use"])
+        if a and b and RANK[b] < RANK[a]:
+            move(use, a)
+
+    return apply_substitutes(allow, ask, deny, counts)
 
 def build_policy(counts, risk, rows=None, top_n=25, existing=None, subprofs=None):
     prof = sorted_commands(counts, risk)

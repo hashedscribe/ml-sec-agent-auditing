@@ -1,0 +1,30 @@
+batch 4 of 9  (rebuild)
+25 sessions this batch, 100 counted
+9916 commands, 63 distinct heads, median 14 heads per session
+
+previous policy against these unseen sessions:
+  blocked       70  7.28%   <-- false positives
+  prompted     420  43.66%
+  auto         472  49.06%
+
+policy changes: 17 added, 2 removed, 1 moved tier
+  Bash(git mv:*)                   deny -> ask
+  Bash(npm add:*)                  new -> deny
+  Bash(npm audit:*)                new -> deny
+  Bash(npm ci:*)                   new -> deny
+  Bash(npm exec:*)                 new -> deny
+  Bash(npm i:*)                    new -> deny
+  Bash(npm install:*)              new -> deny
+  Bash(npm link:*)                 new -> deny
+  Bash(npm ls:*)                   new -> deny
+  Bash(npm outdated:*)             new -> deny
+  Bash(npm publish:*)              new -> deny
+  Bash(npm run:*)                  new -> deny
+  Bash(npm start:*)                new -> deny
+  Bash(npm test:*)                 new -> deny
+  Bash(npm unlink:*)               new -> deny
+  Bash(npm update:*)               new -> deny
+  Bash(npm view:*)                 new -> deny
+  Bash(set:*)                      new -> allow
+  Bash(diff:*)                     allow -> dropped
+  Bash(npm:*)                      deny -> dropped
