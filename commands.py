@@ -105,10 +105,11 @@ def heads(cmd):
             if h:
                 yield h
 
-def get_command_count(path):
-    rows = [json.loads(l) for l in open(path, encoding="utf-8")]
-    counts = Counter()
-    per_row = []
+def load_rows(path):
+    return [json.loads(l) for l in open(path, encoding="utf-8")]
+
+def count_rows(rows):
+    counts, per_row = Counter(), []
     for row in rows:
         seen = set()
         for cmd in bash_commands(row):
@@ -117,6 +118,11 @@ def get_command_count(path):
                 seen.add(h)
         if seen:
             per_row.append(len(seen))
+    return counts, per_row
+
+def get_command_count(path):          # keep for callers that pass a path
+    rows = load_rows(path)
+    counts, per_row = count_rows(rows)
     return counts, per_row, rows
 
 def non_sorted_commands(counts, risk):
