@@ -33,7 +33,7 @@ def split_segments(cmd):
             i += 1
         elif cmd[i:i + 2] in ("&&", "||"):
             out.append("".join(buf)); buf = []; i += 2
-        elif c in ";|&\n":
+        elif c in ";|\n" or (c == "&" and cmd[i-1:i] != ">" and cmd[i+1:i+2] != ">"):
             out.append("".join(buf)); buf = []; i += 1
         else:
             buf.append(c)

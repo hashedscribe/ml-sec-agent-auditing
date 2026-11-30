@@ -6,13 +6,15 @@ import os
 import re
 import subprocess
 import sys
+import random
 from datetime import datetime
 
 from commands import *                      # extraction + RISK + THRESH + median
 from fetch_samples import CONFIG, SPLIT
 
 SAMPLE_N = 10000
-SEED = 0
+SEED = random.randrange(1_000_000)
+
 SAMPLE_PATH = "samples/_run.jsonl"
 OUT_DIR = "output"
 POLICY_IN = ".claude/settings.json"
