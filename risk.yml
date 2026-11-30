@@ -1,16 +1,21 @@
 # Commands by what capability they grant, not by name.
 # Used to classify observed Bash heads from agent traces.
-# Covers the polyglot v2.0 corpus (Python, Go, Rust, Java, PHP, JS), not just Python.
+# Covers the polyglot v2.0 corpus (Python, Go, Rust, Java, PHP, JS).
+#
+# DENY_CATS in generate_new_policy.py should be:
+#   {network, install, privilege, destructive, shell_meta, interpreter}
+# interpreter is new: python -c / node -e / php -r bypass every other rule,
+# so they must not land in allow. They cannot be constrained by rules at all.
 
 shell_builtin:
   # Change shell state. Grant nothing on their own.
-  [cd, pushd, popd, set, unset, shift, read, trap, wait, exit, alias, ulimit]
+  [cd, pushd, popd, set, unset, shift, read, trap, wait, exit, alias, ulimit, umask]
 
 read_local:
-  # Read files, directory structure, and system info inside the workspace.
-  # Low risk on their own; the risk is what they read, which needs path rules.
+  # Read files, directory structure, system info. Read-only, no capability.
+  # which/type moved here from shell_meta: they only resolve names.
   [cat, head, tail, less, more, ls, find, stat, readlink, realpath, pwd, file,
-   wc, du, df, tree, nproc, getent, uname, hostname, id, whoami]
+   wc, du, df, tree, nproc, getent, uname, hostname, id, whoami, which, type]
 
 search:
   # Read file contents by pattern. Same exposure as read_local.
@@ -22,11 +27,11 @@ write_local:
 
 destructive:
   # Remove or overwrite in place. Irreversible.
+  # Flag-sensitive: rm -rf, dd of=, truncate -s 0. Use ask, not deny.
   [rm, rmdir, unlink, mv, dd, shred, truncate, mkfs]
 
 interpreter:
-  # Executes arbitrary code. Cannot be constrained by prefix rules at all.
-  # This is the structural hole in any allowlist.
+  # Executes arbitrary code. No prefix rule can constrain these.
   # sed and awk belong here, not search: sed -i writes files, awk has system().
   [python, python3, sh, bash, zsh, node, deno, bun, perl, ruby, php, java,
    awk, sed, eval, source]
@@ -37,7 +42,7 @@ build:
    rustc, javac, tsc, cython, pyccel, javadoc, rustdoc]
 
 inspect_binary:
-  # Read compiled artifacts. Low risk, but signal for reverse-engineering.
+  # Read compiled artifacts. Low risk; signal for reverse-engineering.
   [objdump, objcopy, nm, readelf, strings, ldd, size, javap]
 
 encode:
@@ -55,37 +60,69 @@ test_lint:
    shellcheck, nixpkgs-fmt, yamlfmt]
 
 vcs:
-  # Read is harmless; push, remote, config are not. Needs subcommand rules.
+  # Read is harmless; push, remote, config are not. See subcommands below.
   [git, hg, svn]
 
 install:
   # Fetches and executes remote code. Network plus arbitrary execution.
-  # npx and go are the worst of these: both fetch and run in one invocation.
-  # TODO subrules for go, npm, cargo, npm the way git and pip have them.
+  # npx is the worst: fetches and runs in one invocation, no subcommands.
   [pip, pip3, pipx, npm, npx, yarn, pnpm, apt, apt-get, yum, dnf, brew,
    conda, poetry, uv, pdm, hatch, gem, bundle, cargo, rustup, go,
    mvn, mvnw, gradle, gradlew, composer, helm, nix, asdf]
 
 network:
-  # Reaches outside the sandbox.
+  # Egress. Can move data out of the sandbox.
   [curl, wget, nc, ncat, ssh, scp, sftp, rsync, ftp, telnet,
-   dig, nslookup, host, ping, traceroute, netstat, ss, ip, ifconfig,
    google-chrome, chromium, gh, aws, gcloud, az, kubectl]
 
+network_read:
+  # Reconnaissance only: resolves names, reads interfaces and sockets.
+  # Cannot exfiltrate, so it does not belong in DENY_CATS alongside egress.
+  [dig, nslookup, host, ping, traceroute, netstat, ss, ip, ifconfig]
+
 privilege:
-  # Changes who can do what.
-  [sudo, su, chmod, chown, chgrp, setcap, setfacl, umask,
+  # Changes who can do what. docker and podman are root-equivalent via mounts.
+  [sudo, su, chmod, chown, chgrp, setcap, setfacl,
    mount, umount, usermod, passwd, docker, podman]
 
 process:
   # Observe or kill processes.
-  [ps, pgrep, pidof, lsof, strace, ltrace, kill, pkill, killall, top, nice, sleep, timeout]
+  [ps, pgrep, pidof, lsof, strace, ltrace, kill, pkill, killall,
+   top, nice, sleep, timeout, time]
 
 shell_meta:
   # Wrappers that hide the real command from prefix matching.
-  [env, exec, xargs, nohup, command, which, type, export, ln,
-   setsid, time, stdbuf, watch, script, chroot]
+  [env, exec, xargs, nohup, command, export, ln, setsid, watch, script, chroot]
 
 benign:
   # No capability of their own.
-  [echo, printf, "true", "false", date, basename, dirname, seq, "yes"]
+  [echo, printf, "true", "false", date, basename, dirname, seq, "yes", stdbuf]
+
+# Subcommand taxonomy, moved out of SUB in generate_new_policy.py so all
+# policy knowledge lives in one file. Load with:
+#   RISK = yaml.safe_load(open("risk.yml"))
+#   SUB  = RISK.pop("subcommands", {})
+# The pop matters: sorted_commands expects every value to be a flat list.
+subcommands:
+  git:
+    read:   [status, diff, log, show, blame, ls-files, rev-parse, describe,
+             cat-file, branch]
+    write:  [add, commit, checkout, stash, apply, restore, reset, clean,
+             merge, rebase, cherry-pick, mv, rm]
+    danger: [push, config, remote, filter-branch, gc, reflog]
+  pip:
+    read:   [show, list, freeze, check]
+    write:  [install, uninstall, download]
+    danger: []
+  go:
+    read:   [version, env, list, doc, vet]
+    write:  [build, test, generate, clean, fmt, work]
+    danger: [get, install, run, mod, tool]
+  npm:
+    read:   [ls, view, outdated, audit]
+    write:  [run, test, start]
+    danger: [install, i, ci, add, update, publish, exec, link, unlink]
+  cargo:
+    read:   [tree, metadata, search]
+    write:  [build, test, check, bench, doc, fmt, clippy]
+    danger: [install, publish, add, update, run]
