@@ -1,0 +1,249 @@
+run v2.0_claudecode_n10000_rand190057_20261130-1302
+10000 sessions, 783866 commands, 1617 distinct heads
+median distinct heads per session: 12
+
+coverage:
+  50% of calls:    5 of 1617 heads
+  75% of calls:    9 of 1617 heads
+  90% of calls:   16 of 1617 heads
+  95% of calls:   29 of 1617 heads
+  99% of calls:  108 of 1617 heads
+
+top heads:
+  grep                          126415  16.13%
+  head                           99562  12.70%
+  echo                           80230  10.24%
+  python                         72775  9.28%
+  cat                            56937  7.26%
+  git                            48851  6.23%
+  sed                            47336  6.04%
+  tail                           46489  5.93%
+  ls                             43833  5.59%
+  cd                             23038  2.94%
+  find                           14956  1.91%
+  go                             10771  1.37%
+  timeout                        10218  1.30%
+  npx                            10200  1.30%
+  rm                              7472  0.95%
+  python3                         6943  0.89%
+  mkdir                           4397  0.56%
+  node                            3873  0.49%
+  cargo                           3828  0.49%
+  cp                              3748  0.48%
+
+unclassified: 1410 heads, 890 seen <=2 times (17461 calls, 2.2%)
+  do                              3069
+  done                            2996
+  for                             2922
+  \                                541
+  #                                363
+  run                              268
+  then                             246
+  -e                               242
+  fi                               241
+  if                               166
+  nickel                           147
+  while                            109
+  mktemp                            99
+  cp.txt                            89
+  nsc                               89
+  goawk                             80
+  else                              68
+  _mocha                            67
+  $SKA                              64
+  include                           61
+  r                                 60
+  gleam                             59
+  ska                               55
+  check                             53
+  xq                                53
+  sync.sh                           51
+  -v                                48
+  test                              47
+  -I                                46
+  flattests                         43
+  tsx                               43
+  repro                             41
+  govc                              41
+  repository                        39
+  helm3                             38
+  s5cmd                             37
+  pulldown-cmark                    37
+  harness                           37
+  -u                                36
+  BEGIN                             36
+  cargo-dist                        36
+  example                           35
+  --extern                          34
+  tc                                34
+  esac                              33
+  botan-test                        33
+  .m2                               32
+  run_case                          32
+  continue                          30
+  cargo-make                        30
+  dotenv-linter                     29
+  terraform-compliance              29
+  run_fix                           28
+  local                             28
+  goabin                            28
+  ec                                27
+  probe                             25
+  mk                                23
+  ctest                             23
+  gci                               23
+  pflake8                           22
+  sucrase-node                      22
+  break                             21
+  :                                 21
+  -n1                               21
+  cargo-mutants                     21
+  pydocstyle                        21
+  registry                          21
+  build.sh                          20
+  autopep8                          20
+  $B                                20
+  $OLD                              20
+  $NEW                              20
+  cp115.txt                         20
+
+equivalence classes (least capable first):
+  read_file    used: cat(56937), head(99562), tail(46489)         unused: less, more
+  list_files   used: ls(43833), find(14956)                       unused: none
+  delete_file  used: rm(7472), dd(1)                              unused: unlink, truncate, shred
+  copy_files   used: cp(3748), rsync(7), tar(195)                 unused: none
+  text_edit    used: tr(589), cut(255), sed(47336), awk(1815)     unused: none
+  fetch        used: curl(434), wget(11), nc(1)                   unused: none
+  escalate     used: sudo(2), su(15)                              unused: none
+  search       used: grep(126415), rg(16)                         unused: egrep, fgrep, ack
+  wrappers     used: env(456), command(60), nice(9), timeout(10218), nohup(156), setsid(56), exec(4), xargs(1139) unused: watch
+
+deny (32)
+  asdf                               0  -
+  aws                                0  -
+  az                                 0  -
+  brew                               0  -
+  bun                                0  -
+  chgrp                              0  -
+  chromium                           0  -
+  chroot                             0  -
+  deno                               0  -
+  dnf                                0  -
+  ftp                                0  -
+  gcloud                             0  -
+  gradle                             0  -
+  kubectl                            0  -
+  mkfs                               0  -
+  nix                                0  -
+  passwd                             0  -
+  pdm                                0  -
+  podman                             0  -
+  scp                                0  -
+  setcap                             0  -
+  setfacl                            0  -
+  sftp                               0  -
+  shred                              0  -
+  truncate                           0  -
+  unlink                             0  -
+  usermod                            0  -
+  watch                              0  -
+  yum                                0  -
+  zsh                                0  -
+  go fmt                             0  -
+  go work                            0  -
+  TOTAL                              0  0.0% of all calls
+
+ask (57)
+  python                         72775  9.28%
+  sed                            47336  6.04%
+  npx                            10200  1.30%
+  python3                         6943  0.89%
+  go test                         5509  0.70%
+  node                            3873  0.49%
+  go build                        2909  0.37%
+  awk                             1815  0.23%
+  php                             1708  0.22%
+  mvn                             1304  0.17%
+  java                            1278  0.16%
+  go run                          1190  0.15%
+  xargs                           1139  0.15%
+  curl                             434  0.06%
+  go mod                           239  0.03%
+  gradlew                          236  0.03%
+  mv                               209  0.03%
+  yarn                             198  0.03%
+  bash                             171  0.02%
+  rustup                           150  0.02%
+  ln                               118  0.02%
+  perl                              99  0.01%
+  mvnw                              68  0.01%
+  source                            64  0.01%
+  command                           60  0.01%
+  helm                              59  0.01%
+  ruby                              58  0.01%
+  setsid                            56  0.01%
+  pnpm                              46  0.01%
+  rmdir                             44  0.01%
+  mount                             38  0.00%
+  composer                          25  0.00%
+  conda                             14  0.00%
+  sh                                14  0.00%
+  uv                                14  0.00%
+  poetry                            12  0.00%
+  wget                              11  0.00%
+  chown                              8  0.00%
+  docker                             8  0.00%
+  script                             8  0.00%
+  bundle                             7  0.00%
+  eval                               7  0.00%
+  google-chrome                      7  0.00%
+  rsync                              7  0.00%
+  go get                             7  0.00%
+  ssh                                6  0.00%
+  go generate                        6  0.00%
+  exec                               4  0.00%
+  gh                                 3  0.00%
+  pipx                               3  0.00%
+  go clean                           3  0.00%
+  go tool                            3  0.00%
+  gem                                2  0.00%
+  dd                                 1  0.00%
+  hatch                              1  0.00%
+  umount                             1  0.00%
+  go install                         1  0.00%
+  TOTAL                         160509  20.5% of all calls
+
+allow (30)
+  grep                          126415  16.13%
+  head                           99562  12.70%
+  echo                           80230  10.24%
+  cat                            56937  7.26%
+  tail                           46489  5.93%
+  ls                             43833  5.59%
+  cd                             23038  2.94%
+  find                           14956  1.91%
+  timeout                        10218  1.30%
+  mkdir                           4397  0.56%
+  cp                              3748  0.48%
+  sort                            3433  0.44%
+  wc                              2888  0.37%
+  diff                            2677  0.34%
+  printf                          2053  0.26%
+  go vet                          1575  0.20%
+  which                           1525  0.19%
+  gofmt                           1513  0.19%
+  phpunit                         1125  0.14%
+  readlink                        1073  0.14%
+  rustc                            783  0.10%
+  ruff                             707  0.09%
+  sleep                            672  0.09%
+  uniq                             630  0.08%
+  stat                             620  0.08%
+  tr                               589  0.08%
+  go version                       384  0.05%
+  go env                           364  0.05%
+  go list                           34  0.00%
+  go doc                            11  0.00%
+  TOTAL                         532479  67.9% of all calls
+
+wrote output\v2.0_claudecode_n10000_rand190057_20261130-1302\settings.json
